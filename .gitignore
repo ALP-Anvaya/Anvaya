@@ -1,0 +1,15 @@
+# Node dependencies
+Finalfrontend/node_modules/
+Finalbackend/node_modules/
+
+# Build folders
+Finalfrontend/dist/
+Finalbackend/dist/
+
+# Logs and environment
+*.log
+.env
+
+# IDE/editor
+.vscode/
+.DS_Store
