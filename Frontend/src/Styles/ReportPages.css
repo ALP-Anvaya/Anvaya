@@ -1,0 +1,224 @@
+/* ReportPage.css */
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #fafafa;
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+
+.report-page {
+  padding: 2rem;
+  max-width: 1000px;
+  margin: auto;
+}
+
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.report-header h2 {
+  margin: 0;
+  color: #37474f;
+}
+
+.subtext {
+  font-size: 0.95rem;
+  color: #607d8b;
+}
+
+.back-btn {
+  background-color: #aed581;
+  border: none;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.back-btn:hover {
+  background-color: #9ccc65;
+}
+
+/* Card Style */
+.section-card {
+     border: 1px dashed #ccc;
+  background: white;
+  padding: 1.5rem;
+  border-radius: 20px;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.section-card h3 {
+  margin-top: 0;
+  color: #5c6bc0;
+}
+
+.status {
+  font-size: 1rem;
+  color: #455a64;
+}
+
+.trend {
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.green {
+  color: #43a047;
+}
+
+/* Stats Row */
+.stats-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.mini-card {
+  flex: 1;
+  background:white;
+   border: 1px dashed #ccc;
+  padding: 1rem;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+.label {
+  font-size: 0.85rem;
+  color: #757575;
+}
+
+.value {
+  font-size: 1.5rem;
+  color: #37474f;
+  font-weight: 600;
+}
+
+/* Chart Row */
+.chart-row {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+/* Skill Progress */
+.progress-container {
+  margin-bottom: 1rem;
+}
+
+.progress-container span {
+  font-size: 0.9rem;
+  color: #333;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.progress-bar {
+  background-color: #cfd8dc;
+  border-radius: 10px;
+  height: 10px;
+  width: 100%;
+}
+
+.fill {
+  background-color: #9575cd;
+  height: 10px;
+  border-radius: 10px;
+}
+
+/* Recommendation Section */
+select,
+textarea {
+  width: 100%;
+  padding: 0.7rem;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+  border: 1px solid #cfd8dc;
+  border-radius: 10px;
+  font-size: 1rem;
+  resize: vertical;
+  background-color: #ffffff;
+  font-family: inherit;
+}
+
+.save-btn {
+  background-color: #4db6ac;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.save-btn:hover {
+  background-color: #00897b;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .stats-row,
+  .chart-row {
+    flex-direction: column;
+  }
+}
+
+/* Highlighted text styling for student ID and difficulty */
+.highlight-text {
+  color: #f6e426;
+  font-weight: 600;
+}
+
+/* Label titles for static text like 'Student Report:' and 'Learning Difficulty:' */
+.label-title {
+  color: #d7ec1b; /* Indigo shade */
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+
+.performance-summary {
+  margin-top: 10px;
+  padding-left: 20px;
+  font-size: 0.95rem;
+  color: #444;
+}
+.performance-summary li {
+  margin-bottom: 4px;
+}
+
+.note-display-box {
+  background-color: #f0f2fa;
+  border-left: 4px solid #6c5ce7;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 5px;
+  color: #333;
+}
+
+.recommendation-select {
+  margin-bottom: 15px;
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+.note-display-box {
+  background-color: #f9f9f9;
+  border-left: 4px solid #993366;
+  padding: 10px 15px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  font-size: 0.95rem;
+  color: #333;
+}

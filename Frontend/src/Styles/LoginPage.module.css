@@ -1,0 +1,119 @@
+.loginpage {
+  display: flex;
+  min-height: 100vh;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to right, #f8fbff, #f5f7ff);
+}
+
+.leftsection {
+  flex: 1;
+  padding: 60px;
+  text-align: center;
+  background-color: #eaf5ff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 1px solid #ddd;
+}
+
+.leftsection h2 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.leftsection p {
+  font-size: 18px;
+  margin-bottom: 30px;
+}
+
+.leftsection img {
+  width: 300px;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.rightsection {
+  flex: 1;
+  padding: 40px 60px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.backbtn {
+  position: absolute;
+  top: 20px;
+  margin-left: 40px;
+  left: 20px;
+  background: none;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.formcontainer {
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.avatar {
+  background: linear-gradient(to right, #5e60ce, #7400b8);
+  color: white;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 50px;
+  font-size: 20px;
+  margin: 0 auto 20px;
+}
+
+.formcontainer h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.formcontainer label {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.formcontainer input,
+.formcontainer select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  margin-bottom: 12px;
+}
+
+.submitbtn {
+  background: linear-gradient(to right, #5e60ce, #7400b8);
+  color: white;
+  padding: 12px;
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.submitbtn:hover {
+  opacity: 0.9;
+}
+
+.signupLink {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.imageContainer {
+  margin-top: 20px;
+}

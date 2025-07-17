@@ -1,0 +1,16 @@
+{
+  "students": [
+    {
+      "id": "1",
+      "name": "Emma Wilson",
+      "age": 10,
+      "level": "Beginner",
+      "enabledGames": ["game1"]
+    }
+  ],
+  "games": [
+    { "id": "game1", "title": "Memory Match" },
+    { "id": "game2", "title": "Word Builder" },
+    { "id": "game3", "title": "Math Dash" }
+  ]
+}

@@ -1,0 +1,692 @@
+{
+  "ageGroups": {
+    "6": {
+      "name": "Age 6 - Basic Addition & Subtraction",
+      "description": "Simple operations up to 20",
+      "questions": [
+        {
+          "id": "6_1",
+          "question": "5 + 3 = ?",
+          "answer": 8,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 1
+        },
+        {
+          "id": "6_2",
+          "question": "9 - 4 = ?",
+          "answer": 5,
+          "operation": "subtraction",
+          "difficulty": "easy",
+          "level": 1
+        },
+        {
+          "id": "6_3",
+          "question": "7 + 2 = ?",
+          "answer": 9,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 1
+        },
+        {
+          "id": "6_4",
+          "question": "10 - 6 = ?",
+          "answer": 4,
+          "operation": "subtraction",
+          "difficulty": "easy",
+          "level": 1
+        },
+        {
+          "id": "6_5",
+          "question": "4 + 5 = ?",
+          "answer": 9,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 1
+        },
+        {
+          "id": "6_6",
+          "question": "8 + 1 = ?",
+          "answer": 9,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 2
+        },
+        {
+          "id": "6_7",
+          "question": "12 - 5 = ?",
+          "answer": 7,
+          "operation": "subtraction",
+          "difficulty": "easy",
+          "level": 2
+        },
+        {
+          "id": "6_8",
+          "question": "6 + 6 = ?",
+          "answer": 12,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 2
+        },
+        {
+          "id": "6_9",
+          "question": "15 - 8 = ?",
+          "answer": 7,
+          "operation": "subtraction",
+          "difficulty": "easy",
+          "level": 2
+        },
+        {
+          "id": "6_10",
+          "question": "3 + 7 = ?",
+          "answer": 10,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 2
+        }
+      ]
+    },
+    "7": {
+      "name": "Age 7 - Enhanced Basic Operations",
+      "description": "Addition and subtraction up to 30",
+      "questions": [
+        {
+          "id": "7_1",
+          "question": "12 + 8 = ?",
+          "answer": 20,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 1
+        },
+        {
+          "id": "7_2",
+          "question": "18 - 9 = ?",
+          "answer": 9,
+          "operation": "subtraction",
+          "difficulty": "easy",
+          "level": 1
+        },
+        {
+          "id": "7_3",
+          "question": "15 + 6 = ?",
+          "answer": 21,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 1
+        },
+        {
+          "id": "7_4",
+          "question": "25 - 12 = ?",
+          "answer": 13,
+          "operation": "subtraction",
+          "difficulty": "easy",
+          "level": 1
+        },
+        {
+          "id": "7_5",
+          "question": "9 + 9 = ?",
+          "answer": 18,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 1
+        },
+        {
+          "id": "7_6",
+          "question": "14 + 7 = ?",
+          "answer": 21,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 2
+        },
+        {
+          "id": "7_7",
+          "question": "22 - 8 = ?",
+          "answer": 14,
+          "operation": "subtraction",
+          "difficulty": "easy",
+          "level": 2
+        },
+        {
+          "id": "7_8",
+          "question": "11 + 11 = ?",
+          "answer": 22,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 2
+        },
+        {
+          "id": "7_9",
+          "question": "30 - 15 = ?",
+          "answer": 15,
+          "operation": "subtraction",
+          "difficulty": "easy",
+          "level": 2
+        },
+        {
+          "id": "7_10",
+          "question": "13 + 9 = ?",
+          "answer": 22,
+          "operation": "addition",
+          "difficulty": "easy",
+          "level": 2
+        }
+      ]
+    },
+    "8": {
+      "name": "Age 8 - Four Operations",
+      "description": "Addition, subtraction, multiplication, division",
+      "questions": [
+        {
+          "id": "8_1",
+          "question": "25 + 17 = ?",
+          "answer": 42,
+          "operation": "addition",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "8_2",
+          "question": "6 × 4 = ?",
+          "answer": 24,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "8_3",
+          "question": "35 - 18 = ?",
+          "answer": 17,
+          "operation": "subtraction",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "8_4",
+          "question": "24 ÷ 6 = ?",
+          "answer": 4,
+          "operation": "division",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "8_5",
+          "question": "7 × 5 = ?",
+          "answer": 35,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "8_6",
+          "question": "48 + 26 = ?",
+          "answer": 74,
+          "operation": "addition",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "8_7",
+          "question": "8 × 7 = ?",
+          "answer": 56,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "8_8",
+          "question": "63 - 29 = ?",
+          "answer": 34,
+          "operation": "subtraction",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "8_9",
+          "question": "45 ÷ 9 = ?",
+          "answer": 5,
+          "operation": "division",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "8_10",
+          "question": "9 × 6 = ?",
+          "answer": 54,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 2
+        }
+      ]
+    },
+    "9": {
+      "name": "Age 9 - Advanced Operations",
+      "description": "Larger numbers and mixed operations",
+      "questions": [
+        {
+          "id": "9_1",
+          "question": "67 + 38 = ?",
+          "answer": 105,
+          "operation": "addition",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "9_2",
+          "question": "12 × 8 = ?",
+          "answer": 96,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "9_3",
+          "question": "84 - 47 = ?",
+          "answer": 37,
+          "operation": "subtraction",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "9_4",
+          "question": "72 ÷ 8 = ?",
+          "answer": 9,
+          "operation": "division",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "9_5",
+          "question": "11 × 7 = ?",
+          "answer": 77,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "9_6",
+          "question": "89 + 56 = ?",
+          "answer": 145,
+          "operation": "addition",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "9_7",
+          "question": "13 × 9 = ?",
+          "answer": 117,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "9_8",
+          "question": "126 - 78 = ?",
+          "answer": 48,
+          "operation": "subtraction",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "9_9",
+          "question": "96 ÷ 12 = ?",
+          "answer": 8,
+          "operation": "division",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "9_10",
+          "question": "14 × 6 = ?",
+          "answer": 84,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 2
+        }
+      ]
+    },
+    "10": {
+      "name": "Age 10 - Complex Operations",
+      "description": "Three-digit numbers and advanced problems",
+      "questions": [
+        {
+          "id": "10_1",
+          "question": "156 + 89 = ?",
+          "answer": 245,
+          "operation": "addition",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "10_2",
+          "question": "15 × 12 = ?",
+          "answer": 180,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "10_3",
+          "question": "234 - 167 = ?",
+          "answer": 67,
+          "operation": "subtraction",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "10_4",
+          "question": "144 ÷ 12 = ?",
+          "answer": 12,
+          "operation": "division",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "10_5",
+          "question": "16 × 9 = ?",
+          "answer": 144,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 1
+        },
+        {
+          "id": "10_6",
+          "question": "278 + 156 = ?",
+          "answer": 434,
+          "operation": "addition",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "10_7",
+          "question": "18 × 11 = ?",
+          "answer": 198,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "10_8",
+          "question": "345 - 189 = ?",
+          "answer": 156,
+          "operation": "subtraction",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "10_9",
+          "question": "168 ÷ 14 = ?",
+          "answer": 12,
+          "operation": "division",
+          "difficulty": "medium",
+          "level": 2
+        },
+        {
+          "id": "10_10",
+          "question": "19 × 8 = ?",
+          "answer": 152,
+          "operation": "multiplication",
+          "difficulty": "medium",
+          "level": 2
+        }
+      ]
+    },
+    "11": {
+      "name": "Age 11 - BODMAS Introduction",
+      "description": "Order of operations and complex problems",
+      "questions": [
+        {
+          "id": "11_1",
+          "question": "5 + 3 × 4 = ?",
+          "answer": 17,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 1
+        },
+        {
+          "id": "11_2",
+          "question": "(8 + 4) × 3 = ?",
+          "answer": 36,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 1
+        },
+        {
+          "id": "11_3",
+          "question": "20 - 6 × 2 = ?",
+          "answer": 8,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 1
+        },
+        {
+          "id": "11_4",
+          "question": "15 × 8 = ?",
+          "answer": 120,
+          "operation": "multiplication",
+          "difficulty": "hard",
+          "level": 1
+        },
+        {
+          "id": "11_5",
+          "question": "156 ÷ 12 = ?",
+          "answer": 13,
+          "operation": "division",
+          "difficulty": "hard",
+          "level": 1
+        },
+        {
+          "id": "11_6",
+          "question": "7 + 4 × 5 = ?",
+          "answer": 27,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 2
+        },
+        {
+          "id": "11_7",
+          "question": "(12 - 5) × 6 = ?",
+          "answer": 42,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 2
+        },
+        {
+          "id": "11_8",
+          "question": "25 - 3 × 7 = ?",
+          "answer": 4,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 2
+        },
+        {
+          "id": "11_9",
+          "question": "17 × 9 = ?",
+          "answer": 153,
+          "operation": "multiplication",
+          "difficulty": "hard",
+          "level": 2
+        },
+        {
+          "id": "11_10",
+          "question": "192 ÷ 16 = ?",
+          "answer": 12,
+          "operation": "division",
+          "difficulty": "hard",
+          "level": 2
+        }
+      ]
+    },
+    "12": {
+      "name": "Age 12 - Advanced BODMAS",
+      "description": "Complex order of operations",
+      "questions": [
+        {
+          "id": "12_1",
+          "question": "8 + 6 × 3 - 4 = ?",
+          "answer": 22,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 1
+        },
+        {
+          "id": "12_2",
+          "question": "(15 + 9) ÷ 6 = ?",
+          "answer": 4,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 1
+        },
+        {
+          "id": "12_3",
+          "question": "30 - 4 × 5 + 8 = ?",
+          "answer": 18,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 1
+        },
+        {
+          "id": "12_4",
+          "question": "18 × 12 = ?",
+          "answer": 216,
+          "operation": "multiplication",
+          "difficulty": "hard",
+          "level": 1
+        },
+        {
+          "id": "12_5",
+          "question": "225 ÷ 15 = ?",
+          "answer": 15,
+          "operation": "division",
+          "difficulty": "hard",
+          "level": 1
+        },
+        {
+          "id": "12_6",
+          "question": "12 + 8 × 2 - 6 = ?",
+          "answer": 22,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 2
+        },
+        {
+          "id": "12_7",
+          "question": "(20 - 8) × 4 = ?",
+          "answer": 48,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 2
+        },
+        {
+          "id": "12_8",
+          "question": "45 - 6 × 4 + 12 = ?",
+          "answer": 33,
+          "operation": "bodmas",
+          "difficulty": "hard",
+          "level": 2
+        },
+        {
+          "id": "12_9",
+          "question": "19 × 13 = ?",
+          "answer": 247,
+          "operation": "multiplication",
+          "difficulty": "hard",
+          "level": 2
+        },
+        {
+          "id": "12_10",
+          "question": "288 ÷ 18 = ?",
+          "answer": 16,
+          "operation": "division",
+          "difficulty": "hard",
+          "level": 2
+        }
+      ]
+    },
+    "13": {
+      "name": "Age 13 - Expert Level",
+      "description": "Most challenging problems with complex BODMAS",
+      "questions": [
+        {
+          "id": "13_1",
+          "question": "15 + 8 × 3 - 12 ÷ 4 = ?",
+          "answer": 36,
+          "operation": "bodmas",
+          "difficulty": "expert",
+          "level": 1
+        },
+        {
+          "id": "13_2",
+          "question": "(24 + 16) ÷ 8 × 3 = ?",
+          "answer": 15,
+          "operation": "bodmas",
+          "difficulty": "expert",
+          "level": 1
+        },
+        {
+          "id": "13_3",
+          "question": "50 - 6 × 7 + 18 ÷ 3 = ?",
+          "answer": 14,
+          "operation": "bodmas",
+          "difficulty": "expert",
+          "level": 1
+        },
+        {
+          "id": "13_4",
+          "question": "23 × 15 = ?",
+          "answer": 345,
+          "operation": "multiplication",
+          "difficulty": "expert",
+          "level": 1
+        },
+        {
+          "id": "13_5",
+          "question": "336 ÷ 21 = ?",
+          "answer": 16,
+          "operation": "division",
+          "difficulty": "expert",
+          "level": 1
+        },
+        {
+          "id": "13_6",
+          "question": "18 + 9 × 4 - 24 ÷ 6 = ?",
+          "answer": 50,
+          "operation": "bodmas",
+          "difficulty": "expert",
+          "level": 2
+        },
+        {
+          "id": "13_7",
+          "question": "(35 - 15) × 6 ÷ 4 = ?",
+          "answer": 30,
+          "operation": "bodmas",
+          "difficulty": "expert",
+          "level": 2
+        },
+        {
+          "id": "13_8",
+          "question": "72 - 8 × 5 + 28 ÷ 7 = ?",
+          "answer": 36,
+          "operation": "bodmas",
+          "difficulty": "expert",
+          "level": 2
+        },
+        {
+          "id": "13_9",
+          "question": "26 × 17 = ?",
+          "answer": 442,
+          "operation": "multiplication",
+          "difficulty": "expert",
+          "level": 2
+        },
+        {
+          "id": "13_10",
+          "question": "456 ÷ 24 = ?",
+          "answer": 19,
+          "operation": "division",
+          "difficulty": "expert",
+          "level": 2
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,232 @@
+.dashboard-wrapper {
+  display: flex;
+  min-height: 100vh;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  position: relative;
+}
+
+.toggle-control {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1001;
+  background-color: #e1f5fe;
+  border: none;
+  padding: 10px;
+  border-radius: 50%;
+  font-size: 20px;
+  color: #1565c0;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar {
+  width: 240px;
+  background: linear-gradient(to bottom right, #e1f5fe, #f1f8e9);
+  padding: 20px;
+  transition: width 0.3s ease;
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar.collapsed {
+  width: 70px;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #2e7d32;
+  margin-bottom: 40px;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 40px;
+}
+
+.sidebar li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  border-radius: 8px;
+  color: #1565c0;
+  font-size: 16px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.sidebar li:hover {
+  background-color: #e3f2fd;
+}
+
+.sidebar.collapsed li span {
+  display: none;
+}
+
+.main-section {
+  flex-grow: 1;
+  padding: 20px;
+  background-color: #fff;
+  transition: margin-left 0.3s ease;
+  margin-left: 0px;
+}
+
+.main-section.collapsed {
+  margin-left: 70px;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #ffffff;
+  padding: 10px 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+}
+
+.logo-text {
+  font-size: 24px;
+  font-weight: 500;
+  color: #2e7d32;
+}
+
+.right-nav {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.logout-btn {
+  background-color: #2e7d32;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.logout-btn:hover {
+  background-color: #004085;
+}
+
+.welcome {
+  font-size: 22px;
+  font-weight: 500;
+  color: #2e7d32;
+  margin-bottom: 25px;
+}
+
+.student-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.student-card {
+  width: 220px;
+  min-height: 200px;
+  background: linear-gradient(to bottom right, #e3f2fd, #f1f8e9);
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.student-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(21, 101, 192, 0.15);
+}
+
+.student-card h3 {
+  font-size: 1.25rem;
+  color: #1976d2;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.student-card p {
+  font-size: 1rem;
+  margin: 4px 0;
+  color: #333;
+}
+
+.play-btn {
+  background-color: #1565c0;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.play-btn:hover {
+  background-color: #0d47a1;
+}
+
+.tag {
+  display: inline-block;
+  background-color: #c8e6c9;
+  color: #2e7d32;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  margin: 2px 4px;
+}
+
+
+/* Apply grayscale ONLY to card content */
+.locked-card .card-content {
+  filter: grayscale(100%) brightness(0.85);
+  opacity: 0.6;
+}
+
+/* Keep lock text in full color */
+.lock-overlay {
+  color: #d9534f;
+  font-weight: 500;
+  font-size: 14px;
+  margin-top: 10px;
+  opacity: 1;
+  filter: none;
+}
+
+/* Improve visibility */
+.locked-card {
+  pointer-events: none;
+  background-color: #f5f5f5;
+  transform: scale(0.98);
+  transition: all 0.3s ease;
+  box-shadow: none;
+}
+
+/* Dimmed tags & title */
+.locked-card h3 {
+  color: #555 !important;
+}
+
+.locked-card .tag {
+  background-color: #dcdcdc;
+  color: #555;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 0.75rem;
+  display: inline-block;
+  margin: 2px 4px;
+}
+
+
