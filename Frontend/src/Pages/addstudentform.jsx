@@ -133,7 +133,7 @@ const AddStudentForm = ({ onCancel, onSave }) => {
     };
 
     try {
-      const res = await axios.post('http://localhost:5000/api/student/add', payload);
+      const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/student/add`, payload);
 
       // ✅ Student successfully added
       if (res.data?.student) {
