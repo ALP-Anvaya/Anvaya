@@ -4,27 +4,27 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import '../Styles/StudentDashboard.css';
 
+// 🗺️ Move outside component
+const idToTitle = {
+  1: "Word Scramble Adventure",
+  2: "Number Adventure",
+  3: "Math Ninja",
+  4: "Focus Master"
+};
+
 const StudentDashboard = () => {
-  // Sidebar toggle (expanded or collapsed)
+  // Sidebar toggle
   const [toggle, setToggle] = useState(true);
 
-  // Student profile data
+  // Student profile
   const [profile, setProfile] = useState(null);
 
-  // List of game titles enabled by therapist
+  // Enabled games
   const [enabledList, setEnabledList] = useState([]);
 
   const navigate = useNavigate();
 
-  // 🗺️ Mapping backend activity IDs to frontend game titles
-  const idToTitle = {
-    1: "Word Scramble Adventure",
-    2: "Number Adventure",
-    3: "Math Ninja",
-    4: "Focus Master"
-  };
-
-  // 🎮 Game configurations shown in the dashboard
+  // 🎮 Game configurations
   const gamesList = [
     {
       id: 1,
@@ -52,20 +52,16 @@ const StudentDashboard = () => {
     },
   ];
 
-  // ✅ On component mount: Fetch student profile + therapist enabled games
   useEffect(() => {
     const fetchProfileAndStatus = async () => {
       const userId = localStorage.getItem('userId');
 
-      // If user not logged in, redirect to home
       if (!userId || userId === 'null' || userId === 'undefined') {
-        console.warn("⚠️ User ID not found in localStorage. Redirecting...");
         navigate('/');
         return;
       }
 
       try {
-        // Parallel API calls: profile + enabled activities
         const [profileRes, activityRes] = await Promise.all([
           axios.get(`${process.env.REACT_APP_API_URL}/api/student/${userId}`),
           axios.get(`${process.env.REACT_APP_API_URL}/api/activity/status/${userId}`)
@@ -73,19 +69,22 @@ const StudentDashboard = () => {
 
         setProfile(profileRes.data);
 
-        // Convert enabled activity IDs to game titles
         const enabledTitles = (activityRes.data.enabled || [])
           .map((id) => idToTitle[id])
-          .filter(Boolean); // Remove undefined titles
+          .filter(Boolean);
 
         setEnabledList(enabledTitles);
+
       } catch (err) {
-        console.error('❌ Error fetching profile or activity status:', err);
+        console.error('❌ Error fetching profile:', err);
       }
     };
 
     fetchProfileAndStatus();
+
   }, [navigate]);
+
+  // rest of your component remains SAME
 
   // 🔓 Handle logout
   const handleLogout = () => {
