@@ -15,7 +15,7 @@ const DyslexiaQuiz = ({ onComplete }) => {
   const [isComplete, setIsComplete] = useState(false);
   const [startTime] = useState(Date.now()); // ⏱️ Overall quiz timer
   const [questionStartTime, setQuestionStartTime] = useState(Date.now()); // 🕒 Per-question timer
-  const [currentTime, setCurrentTime] = useState(0); // Used by Timer component
+  const [, setCurrentTime] = useState(0); // Used by Timer component
 
   // 🔀 Function to shuffle letters and reset state
   const scrambleWord = useCallback(() => {
