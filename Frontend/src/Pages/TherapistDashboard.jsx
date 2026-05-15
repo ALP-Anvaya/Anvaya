@@ -45,7 +45,7 @@ const TherapistDashboard = () => {
 
     const fetchProfile = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/therapist/${userId}`);
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/therapist/${userId}`);
         setProfile(res.data);
       } catch (err) {
         console.error('Error fetching therapist profile:', err);
@@ -54,7 +54,7 @@ const TherapistDashboard = () => {
 
     const fetchStudents = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/student/therapist/${userId}`);
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/student/therapist/${userId}`);
         setStudents(res.data);
       } catch (err) {
         console.error('Error fetching students:', err);
@@ -85,7 +85,7 @@ const TherapistDashboard = () => {
     if (!confirmDelete) return;
 
     try {
-      await axios.delete(`http://localhost:5000/api/student/${id}`);
+      await axios.delete(`${process.env.REACT_APP_API_URL}/api/student/${id}`);
       setStudents((prev) => prev.filter((s) => s._id !== id));
       alert('Student removed!');
     } catch (err) {
