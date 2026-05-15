@@ -88,7 +88,7 @@ export default function EmotionDetector({
   } catch (err) {
     console.error("❌ Emotion prediction error:", err);
   }
-}, [questionId, onLandmarksDetected]);
+}, [questionId, onLandmarksDetected,emotionLabels]);
 
 // Calculate average emotion and finalize
 const finalizeEmotionCapture = useCallback(() => {
@@ -122,7 +122,7 @@ const finalizeEmotionCapture = useCallback(() => {
 
   onFinalEmotion?.(finalEmotion);
 
-}, [finalized, questionId, onFinalEmotion]);
+}, [finalized, questionId, onFinalEmotion,emotionLabels]);
 
   // Stop camera and clean up
   const stopCamera = () => {
