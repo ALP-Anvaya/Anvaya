@@ -14,7 +14,7 @@ const ActivityManager = ({ student }) => {
 
     const fetchActivityStatus = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/activity/status/${student._id}`);
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/activity/status/${student._id}`);
 
         // ✅ Expected backend response: { enabled: [1, 4] }
         const enabledIds = res.data.enabled || [];
