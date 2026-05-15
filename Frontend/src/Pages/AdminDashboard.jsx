@@ -25,8 +25,8 @@ const AdminDashboard = () => {
   const fetchTherapists = async () => {
     try {
       const [pendingRes, approvedRes] = await Promise.all([
-        axios.get('http://localhost:5000/api/therapist/admin/unapproved'),
-        axios.get('http://localhost:5000/api/therapist/admin/approved')
+        axios.get(`${process.env.REACT_APP_API_URL}/api/therapist/admin/unapproved`),
+        axios.get(`${process.env.REACT_APP_API_URL}/api/therapist/admin/approved`)
       ]);
       setPendingTherapists(pendingRes.data);
       setApprovedTherapists(approvedRes.data);
@@ -49,7 +49,7 @@ const AdminDashboard = () => {
   const handleAddTherapist = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:5000/api/therapist/register', formData);
+      await axios.post(`${process.env.REACT_APP_API_URL}/api/therapist/register`, formData);
       alert('Therapist added. Awaiting approval.');
       setFormData({ therapistName: '', email: '', password: '' }); // Clear form
       fetchTherapists(); // Refresh list
@@ -62,7 +62,7 @@ const AdminDashboard = () => {
   // ✅ Approve a pending therapist
   const handleApprove = async (id) => {
     try {
-      await axios.put(`http://localhost:5000/api/therapist/admin/approve/${id}`);
+      await axios.put(`${process.env.REACT_APP_API_URL}/api/therapist/admin/approve/${id}`);
       alert('Therapist approved!');
       fetchTherapists();
     } catch (err) {
@@ -77,7 +77,7 @@ const AdminDashboard = () => {
     if (!confirm) return;
 
     try {
-      await axios.delete(`http://localhost:5000/api/therapist/admin/delete/${id}`);
+      await axios.delete(`${process.env.REACT_APP_API_URL}/api/therapist/admin/delete/${id}`);
       alert('Therapist deleted!');
       fetchTherapists();
     } catch (err) {
