@@ -43,7 +43,7 @@ function ReportScreen({ results, score, totalQuestions, onRestart }) {
     }).catch((err) => {
       console.error('❌ Error saving game result:', err);
     });
-  }, []);
+ }, [score, totalTime]);
 
   return (
     <div className="screen report-screen">
