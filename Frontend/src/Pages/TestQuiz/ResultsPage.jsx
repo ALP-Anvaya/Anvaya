@@ -63,7 +63,7 @@ const ResultsPage = () => {
     hasSaved.current = true; // ✅ Prevent saving again on re-render
 
     // 📤 Send quiz result to backend
-    axios.post('http://localhost:5000/api/result/quiz', {
+    axios.post(`${process.env.REACT_APP_API_URL}/api/result/quiz`, {
       student_id,
       quizName: 'Number Adventure',
       score,
