@@ -110,6 +110,10 @@ tzdata==2025.3
 urllib3==2.6.2
 uuid_utils==0.15.0
 uvicorn
+motor==3.7.1
+pymongo==4.13.2
+bson
+gunicorn
 wcwidth==0.2.14
 Werkzeug==3.1.4
 wheel==0.45.1
