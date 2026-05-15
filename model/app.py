@@ -20,8 +20,7 @@ if not MONGO_URI:
     raise RuntimeError("MONGO_URI not found")
     
 # ✅ Load ML model components (ensure model/model.py → model/emotion_model.py)
-from model.model import model, scaler, label_encoder
-
+from model import model, scaler, label_encoder
 # ✅ Initialize FastAPI app
 app = FastAPI()
 
