@@ -3,7 +3,7 @@ import joblib
 import numpy as np
 from keras.models import load_model
 
-from model.positional_encoding import PositionalEncoding  # Use absolute import
+from positional_encoding import PositionalEncoding  # Use absolute import
 
 # ✅ Base directory for consistent path resolution
 basedir = os.path.dirname(__file__)
