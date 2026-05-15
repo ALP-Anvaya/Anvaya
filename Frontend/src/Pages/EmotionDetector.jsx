@@ -1,6 +1,16 @@
 import React, { useEffect, useRef, useState, useCallback} from "react";
 import { FaceMesh } from "@mediapipe/face_mesh";
 
+const emotionLabels = [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise",
+  ];
+
 // Custom hook to keep track of the previous value of a state/prop
 function usePrevious(value) {
   const ref = useRef();
@@ -22,17 +32,7 @@ export default function EmotionDetector({
   const mediaStream = useRef(null);        // Reference to media stream
   const [emotion, setEmotion] = useState("Initializing..."); // Detected emotion state
   const [finalized, setFinalized] = useState(false);         // Whether emotion capture has been finalized
-
-  // Labels for emotions expected from backend
-  const emotionLabels = [
-    "angry",
-    "disgust",
-    "fear",
-    "happy",
-    "neutral",
-    "sad",
-    "surprise",
-  ];
+  
 
   const emotionProbList = useRef([]);   // Stores raw emotion probabilities
   const questionFrames = useRef([]);    // Emotion probabilities for current question
