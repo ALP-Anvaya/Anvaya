@@ -48,7 +48,7 @@ export default function EmotionDetector({
         .slice(0, 468)
         .flatMap((point) => [point.x, point.y, point.z]);
 
-      const response = await fetch("http://127.0.0.1:8000/predict", {
+      const response = await fetch("{process.env.REACT_APP_MODEL_URL}/predict", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ landmarks: flatLandmarks }),
@@ -129,11 +129,11 @@ export default function EmotionDetector({
 
   // Finalize emotion when submitSignal is triggered
   useEffect(() => {
-    if (submitSignal && submitSignal !== prevSignal && !finalized) {
-      console.log("🚨 Submit signal received");
-      finalizeEmotionCapture();
-    }
-  }, [submitSignal, prevSignal]);
+  if (submitSignal && submitSignal !== prevSignal && !finalized) {
+    console.log("🚨 Submit signal received");
+    finalizeEmotionCapture();
+  }
+}, [submitSignal, prevSignal, finalized, finalizeEmotionCapture]);
 
   // Initialize camera and FaceMesh when component mounts
   useEffect(() => {
@@ -204,7 +204,7 @@ export default function EmotionDetector({
       isUnmounted = true;
       stopCamera();
     };
-  }, []);
+  }, [finalized, sendLandmarksToBackend]);
 
   // UI: Video feed with optional emotion label
   return (
