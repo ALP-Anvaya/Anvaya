@@ -42,6 +42,7 @@ export default function EmotionDetector({
   const prevQuestionId = usePrevious(questionId);
 
   // Function to send facial landmarks to backend and receive emotion predictions
+  // eslint-disable-next-line react-hooks/exhaustive-deps
  const sendLandmarksToBackend = useCallback(async (landmarks) => {
   try {
     const flatLandmarks = landmarks[0]
@@ -88,9 +89,10 @@ export default function EmotionDetector({
   } catch (err) {
     console.error("❌ Emotion prediction error:", err);
   }
-}, [questionId, onLandmarksDetected,emotionLabels]);
+}, [questionId, onLandmarksDetected]);
 
 // Calculate average emotion and finalize
+// eslint-disable-next-line react-hooks/exhaustive-deps
 const finalizeEmotionCapture = useCallback(() => {
   if (finalized || questionFrames.current.length === 0) return;
 
@@ -122,7 +124,7 @@ const finalizeEmotionCapture = useCallback(() => {
 
   onFinalEmotion?.(finalEmotion);
 
-}, [finalized, questionId, onFinalEmotion,emotionLabels]);
+}, [finalized, questionId, onFinalEmotion]);
 
   // Stop camera and clean up
   const stopCamera = () => {
