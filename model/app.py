@@ -11,18 +11,14 @@ from dotenv import load_dotenv
 from pathlib import Path
 
 # ✅ Load environment variables from ../Finalbackend/.env
-BASE_DIR = Path(__file__).resolve().parent
-ENV_PATH = BASE_DIR.parent / "Finalbackend" / ".env"
-
-if not ENV_PATH.exists():
-    raise RuntimeError(f"❌ .env file not found at: {ENV_PATH}")
-
-load_dotenv(dotenv_path=ENV_PATH)
+from dotenv import load_dotenv
+load_dotenv()
 
 MONGO_URI = os.getenv("MONGO_URI")
-if not MONGO_URI:
-    raise RuntimeError("❌ MONGO_URI not loaded from .env")
 
+if not MONGO_URI:
+    raise RuntimeError("MONGO_URI not found")
+    
 # ✅ Load ML model components (ensure model/model.py → model/emotion_model.py)
 from model.model import model, scaler, label_encoder
 
