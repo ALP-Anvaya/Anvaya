@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback} from "react";
 import { FaceMesh } from "@mediapipe/face_mesh";
 
 // Custom hook to keep track of the previous value of a state/prop
