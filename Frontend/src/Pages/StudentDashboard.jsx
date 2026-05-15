@@ -67,8 +67,8 @@ const StudentDashboard = () => {
       try {
         // Parallel API calls: profile + enabled activities
         const [profileRes, activityRes] = await Promise.all([
-          axios.get(`http://localhost:5000/api/student/${userId}`),
-          axios.get(`http://localhost:5000/api/activity/status/${userId}`)
+          axios.get(`${process.env.REACT_APP_API_URL}/api/student/${userId}`),
+          axios.get(`${process.env.REACT_APP_API_URL}/api/activity/status/${userId}`)
         ]);
 
         setProfile(profileRes.data);
