@@ -31,7 +31,7 @@ const TestGame = () => {
   const fetchNextQuestion = async (difficulty) => {
     try {
       const res = await axios.get(
-        ${process.env.REACT_APP_API_URL}/api/questions/game?difficulty=${difficulty}`
+        `${process.env.REACT_APP_API_URL}/api/questions/game?difficulty=${difficulty}`
       );
 
       // Check and normalize response
