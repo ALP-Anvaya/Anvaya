@@ -12,7 +12,7 @@ const StudentViewPage = () => {
   useEffect(() => {
     const fetchStudent = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/student/${id}`);
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/student/${id}`);
         setStudent(res.data);
       } catch (err) {
         console.error('Error fetching student details:', err);
