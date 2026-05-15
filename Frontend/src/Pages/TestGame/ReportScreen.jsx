@@ -33,7 +33,9 @@ function ReportScreen({ results, score, totalQuestions, onRestart }) {
 
     hasSubmitted.current = true;
 
-    axios.post('http://localhost:5000/api/result/game', {
+    axios.post(
+`${process.env.REACT_APP_API_URL}/api/result/game`,
+{
       student_id,
       gameName: 'Word Scramble Adventure',
       score,
