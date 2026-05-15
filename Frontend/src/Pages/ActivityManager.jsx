@@ -48,7 +48,7 @@ const ActivityManager = ({ student }) => {
 
     try {
       // 📤 Send new status to backend
-      await axios.post('http://localhost:5000/api/activity/set-status', {
+      await axios.post(`${process.env.REACT_APP_API_URL}/api/activity/set-status`, {
         user_id: student._id,
         activityKey,
         status: checked,
