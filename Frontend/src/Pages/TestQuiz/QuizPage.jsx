@@ -63,13 +63,13 @@ const QuizPage = () => {
 
   // On first mount: check for required data and fetch the first question
   useEffect(() => {
-    if (!name || !age) {
-      navigate('/quiz2'); // Redirect if required data is missing
-      return;
-    }
+  if (!name || !age) {
+    navigate('/quiz2');
+    return;
+  }
 
-    fetchNextQuestion(nextDifficulty);
-  }, []);
+  fetchNextQuestion(nextDifficulty);
+}, [name, age, navigate, nextDifficulty]);
 
   // Play correct/wrong sound
   const playSound = (frequency, duration, type = 'correct') => {
