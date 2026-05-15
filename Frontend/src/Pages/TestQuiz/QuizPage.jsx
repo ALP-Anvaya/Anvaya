@@ -38,7 +38,7 @@ const QuizPage = () => {
   // Fetch the next quiz question from backend based on difficulty
   const fetchNextQuestion = async (difficulty) => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/quiz?difficulty=${difficulty}&count=1`);
+      const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/quiz?difficulty=${difficulty}&count=1`);
       const q = res.data[0] || res.data.questions?.[0];
 
       if (!q) throw new Error('No question received');
