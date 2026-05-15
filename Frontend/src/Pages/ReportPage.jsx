@@ -44,7 +44,7 @@ const ReportPage = () => {
   useEffect(() => {
     const fetchStudent = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/student/${id}`);
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/student/${id}`);
         setStudentData(res.data);
       } catch (err) {
         console.error('Error fetching student:', err);
@@ -57,7 +57,7 @@ const ReportPage = () => {
   useEffect(() => {
     const fetchEmotionalData = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/report/emotion/${id}`);
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/report/emotion/${id}`);
         const transformed = res.data.map((entry) => ({
           day: entry.date,
           value: emotionScoreMap[entry.emotion] || 3,
@@ -74,7 +74,7 @@ const ReportPage = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/report/stats/${id}`);
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/report/stats/${id}`);
         setAverageScore(res.data.averageScore || 0);
         setTotalTime(res.data.totalSeconds || 0);
       } catch (err) {
@@ -88,7 +88,7 @@ const ReportPage = () => {
   useEffect(() => {
     const fetchPerformance = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/report/performance/${id}`);
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/report/performance/${id}`);
         setQuizPerformanceData(res.data.quizPerformance || []);
         setGamePerformanceData(res.data.gamePerformance || []);
       } catch (err) {
@@ -102,7 +102,7 @@ const ReportPage = () => {
   useEffect(() => {
     const fetchRecommendation = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/recommendation/${id}`);
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/recommendation/${id}`);
         setSelectedRecommendation(res.data.recommendation || '');
         setLatestNote(res.data.notes || '');
       } catch (err) {
@@ -119,7 +119,7 @@ const ReportPage = () => {
     }
 
     try {
-      await axios.post(`http://localhost:5000/api/recommendation/save`, {
+      await axios.post(`${process.env.REACT_APP_API_URL}/api/recommendation/save`, {
         user_id: id,
         recommendation: selectedRecommendation,
         notes: notes,
