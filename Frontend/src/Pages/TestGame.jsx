@@ -31,7 +31,7 @@ const TestGame = () => {
   const fetchNextQuestion = async (difficulty) => {
     try {
       const res = await axios.get(
-        `http://localhost:5000/api/questions/game?difficulty=${difficulty}`
+        ${process.env.REACT_APP_API_URL}/api/questions/game?difficulty=${difficulty}`
       );
 
       // Check and normalize response
@@ -105,7 +105,7 @@ const TestGame = () => {
     let newLevel = currentQuestion.difficulty;
     try {
       const res = await axios.post(
-        "http://localhost:5000/api/submit-attempt",
+        "${process.env.REACT_APP_API_URL}/api/submit-attempt",
         {
           user_id: userId,
           timeTaken,
