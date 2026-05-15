@@ -71,7 +71,7 @@ const ResultsPage = () => {
     }).catch((err) => {
       console.error('❌ Error saving quiz result:', err);
     });
-  }, []);
+  }, [score, totalTime]);
 
   // 🎯 Visual stats rendering
   const isHighScore = score >= 60;
