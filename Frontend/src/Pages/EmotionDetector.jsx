@@ -42,67 +42,87 @@ export default function EmotionDetector({
   const prevQuestionId = usePrevious(questionId);
 
   // Function to send facial landmarks to backend and receive emotion predictions
-  const sendLandmarksToBackend = async (landmarks) => {
-    try {
-      const flatLandmarks = landmarks[0]
-        .slice(0, 468)
-        .flatMap((point) => [point.x, point.y, point.z]);
+ const sendLandmarksToBackend = useCallback(async (landmarks) => {
+  try {
+    const flatLandmarks = landmarks[0]
+      .slice(0, 468)
+      .flatMap((point) => [point.x, point.y, point.z]);
 
-      const response = await fetch("{process.env.REACT_APP_MODEL_URL}/predict", {
+    // ✅ use backticks, not quotes/braces
+    const response = await fetch(
+      `${process.env.REACT_APP_MODEL_URL}/predict`,
+      {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ landmarks: flatLandmarks }),
-      });
+      }
+    );
 
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      if (!data?.probabilities || !data.emotion)
-        throw new Error("Invalid emotion data");
+    const data = await response.json();
 
-      // Save probability and frame data
-      questionFrames.current.push(data.probabilities);
-      emotionProbList.current.push(data.probabilities);
-      frameCount.current += 1;
-
-      // Determine final emotion label
-      const detectedEmotion = data.emotion.toLowerCase();
-      const validEmotion = emotionLabels.includes(detectedEmotion)
-        ? detectedEmotion
-        : "neutral";
-
-      setEmotion(validEmotion); // Show on UI
-      onLandmarksDetected?.(landmarks[0]);
-
-      console.log(`📸 [Q${questionId}] Frame ${frameCount.current}: ${validEmotion}`);
-    } catch (err) {
-      console.error("❌ Emotion prediction error:", err);
-    }
-  };
-
-  // Calculate the average emotion over all frames and finalize the result
-  const finalizeEmotionCapture = () => {
-    if (finalized || questionFrames.current.length === 0) return;
-
-    setFinalized(true);
-
-    const sums = new Array(questionFrames.current[0].length).fill(0);
-    for (const probs of questionFrames.current) {
-      probs.forEach((p, i) => (sums[i] += p));
+    if (!data?.probabilities || !data.emotion) {
+      throw new Error("Invalid emotion data");
     }
 
-    const avg = sums.map((sum) => sum / questionFrames.current.length);
-    const maxIndex = avg.indexOf(Math.max(...avg));
-    let finalEmotion = emotionLabels[maxIndex];
+    // Save probability and frame data
+    questionFrames.current.push(data.probabilities);
+    emotionProbList.current.push(data.probabilities);
+    frameCount.current += 1;
 
-    if (!finalEmotion || finalEmotion === "Unknown") {
-      finalEmotion = "neutral";
-    }
+    // Determine final emotion label
+    const detectedEmotion = data.emotion.toLowerCase();
 
-    setEmotion(finalEmotion);
-    console.log(`✅ Final emotion for Q${questionId}: ${finalEmotion}`);
-    onFinalEmotion?.(finalEmotion);
-  };
+    const validEmotion = emotionLabels.includes(detectedEmotion)
+      ? detectedEmotion
+      : "neutral";
+
+    setEmotion(validEmotion);
+
+    onLandmarksDetected?.(landmarks[0]);
+
+    console.log(
+      `📸 [Q${questionId}] Frame ${frameCount.current}: ${validEmotion}`
+    );
+  } catch (err) {
+    console.error("❌ Emotion prediction error:", err);
+  }
+}, [questionId, onLandmarksDetected]);
+
+// Calculate average emotion and finalize
+const finalizeEmotionCapture = useCallback(() => {
+  if (finalized || questionFrames.current.length === 0) return;
+
+  setFinalized(true);
+
+  const sums = new Array(questionFrames.current[0].length).fill(0);
+
+  for (const probs of questionFrames.current) {
+    probs.forEach((p, i) => (sums[i] += p));
+  }
+
+  const avg = sums.map(
+    (sum) => sum / questionFrames.current.length
+  );
+
+  const maxIndex = avg.indexOf(Math.max(...avg));
+
+  let finalEmotion = emotionLabels[maxIndex];
+
+  if (!finalEmotion || finalEmotion === "Unknown") {
+    finalEmotion = "neutral";
+  }
+
+  setEmotion(finalEmotion);
+
+  console.log(
+    `✅ Final emotion for Q${questionId}: ${finalEmotion}`
+  );
+
+  onFinalEmotion?.(finalEmotion);
+
+}, [finalized, questionId, onFinalEmotion]);
 
   // Stop camera and clean up
   const stopCamera = () => {
