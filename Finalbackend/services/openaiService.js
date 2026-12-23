@@ -3,6 +3,8 @@ const crypto = require('node:crypto');
 const API = 'https://api.openai.com/v1';
 const cache = new Map();
 const pending = new Map();
+class AiFailure extends Error { constructor(code){super(code);this.code=code;} }
+const validQuestionBatch = batch => Number.isInteger(batch) && batch >= 0 && batch < 12;
 const provider = () => (process.env.AI_PROVIDER || 'ollama').trim().toLowerCase();
 const OLLAMA_MODELS = new Set(['qwen3:4b-instruct','qwen3:4b','qwen3:8b']);
 const GROQ_MODELS = new Set(['openai/gpt-oss-20b','openai/gpt-oss-120b']);
@@ -55,6 +57,18 @@ const questionSchema = objectSchema({questions: {type: 'array', items: objectSch
   op: {type: 'string', enum: ['+', '-', '*', '/']},
   op2: {type: 'string', enum: ['none', '+', '-', '*', '/']}
 })}});
+// The Groq single-operation schema has no unused third operand or operator.
+function groqQuestionSchema(spec, simple=false) {
+  const limit=Math.min(spec.max,[12,24,40,60,100][spec.level-1]);
+  const operand={type:'integer',enum:Array.from({length:limit},(_,i)=>i+1)};
+  const ops=simple||spec.mode==='add-sub'?['+','-']:['+','-','*','/'];
+  const properties={a:operand,b:operand,op:{type:'string',enum:ops}};
+  if(spec.mode==='order'){
+    properties.c=operand;
+    properties.op2={type:'string',enum:ops};
+  }
+  return {schema:objectSchema({questions:{type:'array',items:objectSchema(properties)}}),limit};
+}
 const guidanceSchema = objectSchema({
   feedback: objectSchema({practice: stringSchema, developing: stringSchema, confident: stringSchema}),
   activities: {type: 'array', items: stringSchema}
@@ -89,13 +103,16 @@ function applyOp(a, b, op) {
   return NaN;
 }
 function validateQuestion(row, spec) {
-  if (!row || !['+', '-', '*', '/'].includes(row.op) ||
-      !['none', '+', '-', '*', '/'].includes(row.op2)) return null;
-  if (![row.a, row.b, row.c].every(n => Number.isInteger(n) && n >= 1 && n <= spec.max)) return null;
-  const {a,b,c,op,op2} = row;
-  if (spec.mode === 'add-sub' && (!['+','-'].includes(op) || op2 !== 'none')) return null;
-  if (spec.mode === 'mixed' && op2 !== 'none') return null;
-  if (spec.mode === 'order' && op2 === 'none') return null;
+  if(!row || !['+','-','*','/'].includes(row.op)) return null;
+  const {a,b,c,op}=row;
+  const op2=row.op2===undefined?'none':row.op2;
+  if(!['none','+','-','*','/'].includes(op2)) return null;
+  // Check only operands actually used, including the third operand for BODMAS.
+  const operands=op2==='none'?[a,b]:[a,b,c];
+  if(!operands.every(n=>Number.isInteger(n)&&n>=1&&n<=spec.max)) return null;
+  if(spec.mode==='add-sub'&&(!['+','-'].includes(op)||op2!=='none')) return null;
+  if(spec.mode==='mixed'&&op2!=='none') return null;
+  if(spec.mode==='order'&&op2==='none') return null;
   const precedence = o => ['*','/'].includes(o) ? 2 : 1;
   let answer;
   if (op2 === 'none') answer = applyOp(a,b,op);
@@ -112,14 +129,15 @@ function validateQuestion(row, spec) {
   };
 }
 function validateBatch(payload, spec, source = 'openai') {
-  if (!Array.isArray(payload?.questions)) throw new Error('Invalid question output');
+  if (!Array.isArray(payload?.questions)) throw new AiFailure('invalid_question_output');
   const unique = new Map();
   for (const row of payload.questions.slice(0,24)) {
     const question = validateQuestion(row,spec);
     if (question) unique.set(question.question, {...question,source});
   }
   const result = [...unique.values()].slice(0,10);
-  if (result.length < 5) throw new Error('Insufficient valid questions');
+  // A single checked Groq question can start the quiz. Replenish when exhausted.
+  if(result.length < (source==='groq'?1:5)) throw new AiFailure('insufficient_valid_questions');
   return result;
 }
 function validateGuidance(payload) {
@@ -166,15 +184,15 @@ async function generateLocal(instructions, schema) {
 // receives only generic curricula or a catalog of fixed, reviewed educational tips.
 async function generateGroq(name, instructions, schema) {
   if (process.env.GROQ_DEMO_MODE !== 'true' || !process.env.GROQ_API_KEY)
-    throw new Error('Groq synthetic-data demo not configured');
+    throw new AiFailure('groq_not_configured');
   const model=process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
-  if(!GROQ_MODELS.has(model)) throw new Error('Unsupported Groq model');
+  if(!GROQ_MODELS.has(model)) throw new AiFailure('unsupported_groq_model');
   const now=Date.now();
   const day=new Date(now).toISOString().slice(0,10);
   if(day!==groqDay){groqDay=day;groqCalls=0;}
   const configuredLimit=Number(process.env.GROQ_DAILY_REQUEST_LIMIT ?? '80');
   const limit=Number.isInteger(configuredLimit) && configuredLimit>=0 && configuredLimit<=100 ? configuredLimit : 80;
-  if(groqCalls>=limit || now<groqCooldownUntil) throw new Error('Groq demo limit reached');
+  if(groqCalls>=limit || now<groqCooldownUntil) throw new AiFailure('groq_demo_limit');
   groqCalls++;
   const response=await fetch('https://api.groq.com/openai/v1/chat/completions',{
     method:'POST',
@@ -188,13 +206,13 @@ async function generateGroq(name, instructions, schema) {
   if(response.status===429){
     const retry=Number(response.headers?.get?.('retry-after'));
     groqCooldownUntil=Date.now()+Math.max(60000,Math.min(86400000,Number.isFinite(retry)&&retry>0?retry*1000:60000));
-    throw new Error('Groq rate limit reached');
+    throw new AiFailure('groq_rate_limit');
   }
-  if(!response.ok) throw new Error('Groq request failed');
+  if(!response.ok) throw new AiFailure('groq_http_'+response.status);
   const data=await response.json();
   const choice=data.choices?.[0];
-  if(choice?.finish_reason!=='stop' || typeof choice.message?.content!=='string' || choice.message.refusal) throw new Error('Incomplete Groq response');
-  return JSON.parse(choice.message.content);
+  if(choice?.finish_reason!=='stop' || typeof choice.message?.content!=='string' || choice.message.refusal) throw new AiFailure('incomplete_groq_response');
+  try{return JSON.parse(choice.message.content);}catch{throw new AiFailure('invalid_groq_json');}
 }
 async function generate(name, instructions, schema) {
   if(provider()==='ollama') return generateLocal(instructions,schema);
@@ -220,27 +238,60 @@ async function getCached(key, ttl, produce, fallback) {
   const task = (async()=>{
     let data, expires;
     try { data = await produce(); expires = Date.now()+ttl; }
-    catch { data = fallback; expires = Date.now()+60000; }
+    catch(error){
+      // Fixed diagnostic codes only; no provider messages, secrets or records.
+      if(key.startsWith('groq:')){
+        const code=error instanceof AiFailure?error.code:
+          ['TimeoutError','AbortError'].includes(error?.name)?'groq_timeout':'groq_request_error';
+        console.warn('[AI] Groq generation failed:',code);
+      }
+      data=fallback;expires=Date.now()+60000;
+    }
     cache.set(key,{data,expires});
     return data;
   })();
   pending.set(key,task);
   try{return await task;}finally{pending.delete(key);}
 }
-async function getQuestions(age, level) {
+async function getQuestions(age, level, batch=0) {
   const spec = curriculum(age,level);
-  if(!spec) throw new Error('Invalid curriculum');
+  if(!spec || !validQuestionBatch(batch)) throw new Error('Invalid curriculum or batch');
   // A generic curriculum specification only; no name, age, score, health or account details.
   const source=provider();
-  const key = source+':questions:'+spec.mode+':'+spec.max+':'+level;
+  const key = source+':questions:'+spec.mode+':'+spec.max+':'+level+':batch:'+batch;
   return getCached(key, 15*60*1000, async()=>{
+    if(source==='groq'){
+      const generateBatch=async(simple=false)=>{
+        const {schema,limit}=groqQuestionSchema(spec,simple);
+        const rule=spec.mode==='order'?
+          'Use three operands a,b,c and two operators op,op2.':
+          'Use two operands a,b and one operator op. Omit c and op2.';
+        const example=spec.mode==='order'?{a:5,b:2,c:3,op:'+',op2:'+'}:{a:3,b:2,op:'+'};
+        const payload=await generate('math_questions',
+          'Create 12 different arithmetic questions as objects in the questions array. '+rule+
+          ' Choose operands from 1 to '+limit+'. All results must be positive whole numbers; division must be exact. Avoid duplicates. '+
+          'Example shape (choose different operands): '+JSON.stringify({questions:[example]})+
+          '. Curriculum level '+level+' of 5; generic variety set '+(batch+1)+' of 12. '+
+          (simple?'Use straightforward addition or positive subtraction. ':'')+
+          'No free text, identities, or personal information.',schema);
+        return validateBatch(payload,spec,source);
+      };
+      let questions;
+      try{questions=await generateBatch();}
+      catch(error){
+        if(!(error instanceof AiFailure)||!['invalid_question_output','insufficient_valid_questions'].includes(error.code))throw error;
+        // Only one retry for a wholly invalid batch; still counted and validated.
+        questions=await generateBatch(true);
+      }
+      return {source,questions};
+    }
     const rule = spec.mode==='add-sub' ? 'Use single addition or subtraction only.' :
       spec.mode==='mixed' ? 'Use one of addition, subtraction, multiplication or exact division.' :
       'Use two operators, with ordinary multiplication/division precedence and no parentheses.';
     const result = await generate('math_questions',
       'Create 12 distinct numeric practice expressions for a generic curriculum. '+rule+
       ' Operands a, b, c must be positive integers at most '+spec.max+
-      '. For one operator set op2 to none and c to 1. Use only exact integer division, positive integer answers at most 10000. Curriculum complexity level '+level+' of 5. No text, identities or personal information.',
+      '. For one operator set op2 to none and c to 1. Use only exact integer division, positive integer answers at most 10000. Curriculum complexity level '+level+' of 5. Generic variety set '+(batch+1)+'. No text, identities or personal information.',
       questionSchema);
     return {source,questions:validateBatch(result,spec,source)};
   },{source:'fallback',questions:[]});
@@ -263,4 +314,4 @@ async function getGuidance() {
     return {...result,source:'openai'};
   },{...FALLBACK_GUIDANCE,source:'fallback'});
 }
-module.exports = {curriculum,validateQuestion,validateBatch,validateGuidance,selectSafeGuidance,getQuestions,getGuidance,FALLBACK_GUIDANCE};
+module.exports = {curriculum,validQuestionBatch,validateQuestion,validateBatch,validateGuidance,selectSafeGuidance,getQuestions,getGuidance,FALLBACK_GUIDANCE};

@@ -3,11 +3,11 @@ const Student = require('../models/student');
 const Therapist = require('../models/therapist');
 const QuizResult = require('../models/QuizResult');
 const GameResult = require('../models/GameResult');
-const {curriculum,getQuestions,getGuidance} = require('../services/openaiService');
+const {curriculum,validQuestionBatch,getQuestions,getGuidance} = require('../services/openaiService');
 exports.questions = async (req,res) => {
-  const {age,level}=req.body || {};
-  if(!curriculum(age,level)) return res.status(400).json({message:'Choose a supported curriculum age and level.'});
-  try {return res.json(await getQuestions(age,level));}
+  const {age,level,batch=0}=req.body || {};
+  if(!curriculum(age,level)||!validQuestionBatch(batch)) return res.status(400).json({message:'Choose a supported curriculum age and level.'});
+  try {return res.json(await getQuestions(age,level,batch));}
   catch{return res.status(503).json({message:'Question generation is unavailable.'});}
 };
 exports.feedback = async (req,res) => {

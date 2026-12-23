@@ -13,6 +13,6 @@ async function request(path, options = {}) {
     return await res.json();
   } finally {clearTimeout(timeout);}
 }
-export const getGeneratedQuestions = (age,level) => request('/questions',{method:'POST',body:JSON.stringify({age:Number(age),level:Number(level)})});
+export const getGeneratedQuestions = (age,level,batch=0) => request('/questions',{method:'POST',body:JSON.stringify({age:Number(age),level:Number(level),batch})});
 export const getLearningFeedback = () => request('/feedback');
 export const getTherapistReport = studentId => request('/report/'+encodeURIComponent(studentId));

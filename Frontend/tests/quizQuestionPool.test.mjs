@@ -67,3 +67,34 @@ test('difficulty levels use separate batches without reusing displayed questions
   assert.equal((await pool.take(10,3)).answer,6);
   assert.equal((await pool.take(10,1)).answer,2);
 });
+
+test('one-question batches replenish with a new index when exhausted', async()=>{
+  const calls=[];
+  const pool=createQuizQuestionPool(async(age,level,index)=>{
+    calls.push(index);
+    return batch(row(index===0?'9 + 3 = ?':'8 - 3 = ?',index===0?12:5));
+  });
+  assert.equal((await pool.take(10,1)).answer,12);
+  assert.equal((await pool.take(10,1)).answer,5);
+  assert.deepEqual(calls,[0,1]);
+});
+test('failed batch preserves the index for retry',async()=>{
+  const calls=[];
+  const pool=createQuizQuestionPool(async(age,level,index)=>{
+    calls.push(index);
+    return calls.length===1?{source:'fallback',questions:[]}:batch(row('9 + 3 = ?',12));
+  });
+  await assert.rejects(pool.take(10,1),/No unused AI/);
+  assert.equal((await pool.take(10,1)).answer,12);
+  assert.deepEqual(calls,[0,0]);
+});
+test('batch limit is bounded even when each response has just one question',async()=>{
+  let calls=0;
+  const pool=createQuizQuestionPool(async(age,level,index)=>{
+    calls++;
+    return batch(row((index+1)+' + 1 = ?',index+2));
+  });
+  for(let i=0;i<12;i++)await pool.take(10,1);
+  await assert.rejects(pool.take(10,1),/AI batch limit/);
+  assert.equal(calls,12);
+});

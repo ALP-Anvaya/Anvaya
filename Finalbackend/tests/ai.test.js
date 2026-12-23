@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {curriculum,validateQuestion,validateBatch,validateGuidance,selectSafeGuidance,getQuestions,getGuidance} = require('../services/openaiService');
+const {curriculum,validQuestionBatch,validateQuestion,validateBatch,validateGuidance,selectSafeGuidance,getQuestions,getGuidance} = require('../services/openaiService');
 const {issueAiToken,verifyAiToken,requireAiSession}=require('../middleware/aiSession');
 test('curriculum and arithmetic validation',()=>{
   assert.equal(curriculum(5,1),null);
@@ -175,4 +175,64 @@ test('Groq uses strict GPT-OSS JSON only, validates content, caches and caps req
     assert.equal((await getQuestions(7,2)).source,'fallback');
     assert.equal(calls,2);
   }finally{global.fetch=original;for(const key of ['AI_PROVIDER','GROQ_DEMO_MODE','GROQ_API_KEY','GROQ_MODEL','GROQ_DAILY_REQUEST_LIMIT','OPENAI_API_KEY'])delete process.env[key];}
+});
+
+test('reported one-row Groq response starts a quiz and unused operands are safely ignored',()=>{
+  const spec=curriculum(10,1);
+  const observed={a:9,b:3,c:1,op:'+',op2:'none'};
+  const result=validateBatch({questions:[observed]},spec,'groq');
+  assert.equal(result.length,1);
+  assert.equal(result[0].answer,12);
+  assert.equal(result[0].source,'groq');
+  assert.equal(validateQuestion({a:9,b:3,op:'+'},spec).answer,12);
+  assert.equal(validateQuestion({...observed,c:0},spec).answer,12);
+  assert.equal(validateQuestion({a:9,b:0,op:'+'},spec),null);
+  assert.equal(validateQuestion({a:9,b:2,op:'/'},spec),null);
+  assert.equal(validateQuestion({a:9,b:3,c:0,op:'+',op2:'+'},curriculum(12,1)),null);
+  assert.throws(()=>validateBatch({questions:[{a:0,b:0,op:'+'}]},spec,'groq'));
+});
+test('Groq schema excludes unused fields and zero operands; fresh batches have separate cache keys',async()=>{
+  const original=global.fetch;
+  Object.assign(process.env,{AI_PROVIDER:'groq',GROQ_DEMO_MODE:'true',GROQ_API_KEY:'mock-groq-key',GROQ_MODEL:'openai/gpt-oss-20b',GROQ_DAILY_REQUEST_LIMIT:'80'});
+  let calls=0;
+  global.fetch=async(url,opts)=>{
+    calls++;
+    const item=JSON.parse(opts.body).response_format.json_schema.schema.properties.questions.items;
+    assert.deepEqual(item.required,['a','b','op']);
+    assert.equal(item.properties.a.enum.includes(0),false);
+    assert.equal(item.properties.a.enum.includes(9),true);
+    assert.ok(item.properties.b.enum.includes(3));
+    const row=calls===1?{a:9,b:3,op:'+'}:{a:8,b:3,op:'-'};
+    return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({questions:[row]})}}]})};
+  };
+  try{
+    const a=await getQuestions(10,1,0);
+    assert.equal(a.source,'groq');
+    assert.equal(a.questions[0].answer,12);
+    assert.deepEqual(await getQuestions(10,1,0),a);
+    const b=await getQuestions(10,1,1);
+    assert.equal(b.questions[0].answer,5);
+    assert.equal(calls,2);
+    assert.equal(validQuestionBatch(11),true);
+    assert.equal(validQuestionBatch(12),false);
+    await assert.rejects(getQuestions(10,1,12));
+  }finally{global.fetch=original;for(const key of ['AI_PROVIDER','GROQ_DEMO_MODE','GROQ_API_KEY','GROQ_MODEL','GROQ_DAILY_REQUEST_LIMIT'])delete process.env[key];}
+});
+test('a wholly invalid Groq batch is retried once with simpler arithmetic',async()=>{
+  const original=global.fetch;
+  Object.assign(process.env,{AI_PROVIDER:'groq',GROQ_DEMO_MODE:'true',GROQ_API_KEY:'mock-groq-key',GROQ_MODEL:'openai/gpt-oss-20b',GROQ_DAILY_REQUEST_LIMIT:'80'});
+  let calls=0;
+  global.fetch=async(url,opts)=>{
+    calls++;
+    const item=JSON.parse(opts.body).response_format.json_schema.schema.properties.questions.items;
+    if(calls===2)assert.deepEqual(item.properties.op.enum,['+','-']);
+    const row=calls===1?{a:6,b:0,op:'/'}:{a:3,b:2,op:'+'};
+    return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify({questions:[row]})}}]})};
+  };
+  try{
+    const r=await getQuestions(9,1,0);
+    assert.equal(r.source,'groq');
+    assert.equal(r.questions[0].answer,5);
+    assert.equal(calls,2);
+  }finally{global.fetch=original;for(const key of ['AI_PROVIDER','GROQ_DEMO_MODE','GROQ_API_KEY','GROQ_MODEL','GROQ_DAILY_REQUEST_LIMIT'])delete process.env[key];}
 });
