@@ -1,6 +1,7 @@
 // 📁 src/Pages/TestQuiz/QuizPage.jsx
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {getGeneratedQuestions} from '../../services/aiService';
+import {createQuizQuestionPool} from '../../services/quizQuestionPool';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import EmotionDetector from '../EmotionDetector';
@@ -33,44 +34,40 @@ const QuizPage = () => {
   const [showCamera, setShowCamera] = useState(true);
   const [submitSignal, setSubmitSignal] = useState(null);
   const [nextDifficulty, setNextDifficulty] = useState('easy');
+  const [questionLoad, setQuestionLoad] = useState({status:'loading', difficulty:'easy', saved:false});
 
   const user_id = localStorage.getItem('userId') || 'unknown_user';
 
-  const aiPools = useRef(new Map());
-  const aiPending = useRef(new Set());
-  const usedAIQuestions = useRef(new Set());
+  const aiPool = useRef(null);
+  if (!aiPool.current) aiPool.current = createQuizQuestionPool(getGeneratedQuestions);
   const requestVersion = useRef(0);
 
-  // Prefetch generic math content and retain the original database as a fallback.
-  const fetchNextQuestion = useCallback(async (difficulty) => {
+  // Wait for the AI batch before presenting the first (and each subsequent) question.
+  // The saved question bank is an explicit alternative, never a silent substitute.
+  const fetchNextQuestion = useCallback(async (difficulty, useSaved = false) => {
     const version = ++requestVersion.current;
+    const isCurrent = () => version === requestVersion.current;
+    setQuestionLoad({status:'loading', difficulty, saved:useSaved});
     const level = ({easy:1,medium:3,hard:5})[difficulty] || 1;
-    const key = String(age)+':'+level;
-    const pool = aiPools.current.get(key) || [];
-    const generated = pool.shift();
-    if (generated) usedAIQuestions.current.add(generated.question);
-    if (pool.length === 0 && !aiPending.current.has(key)) {
-      aiPending.current.add(key);
-      getGeneratedQuestions(age, level).then(data=>{
-        aiPools.current.set(key,(data.questions || []).filter(q=>typeof q.question==='string' && Number.isSafeInteger(q.answer) && q.answer>0 && !usedAIQuestions.current.has(q.question)));
-      }).catch(()=>{}).finally(()=>aiPending.current.delete(key));
-    }
+
     try {
       let formatted;
-      if (generated) {
+      if (useSaved) {
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/quiz?difficulty=${difficulty}&count=1`, {timeout: 10000});
+        const q = res.data?.[0] || res.data?.questions?.[0];
+        if (!q) throw new Error('No saved question received');
+        formatted = {question:q.question,options:q.options,correctAnswer:q.answer,difficulty:q.difficulty,source:'saved'};
+      } else {
+        const generated = await aiPool.current.take(age, level, isCurrent);
+        if (!isCurrent() || !generated) return;
         const options = [generated.answer, generated.answer+1, generated.answer+2, generated.answer+3];
         for (let i=options.length-1;i>0;i--) {
           const j=Math.floor(Math.random()*(i+1));
           [options[i],options[j]]=[options[j],options[i]];
         }
         formatted = {question:generated.question.replace(/\s*=\s*\?\s*$/, ''),options,correctAnswer:generated.answer,difficulty,source:generated.source};
-      } else {
-        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/quiz?difficulty=${difficulty}&count=1`);
-        const q = res.data[0] || res.data.questions?.[0];
-        if (!q) throw new Error('No question received');
-        formatted = {question:q.question,options:q.options,correctAnswer:q.answer,difficulty:q.difficulty};
       }
-      if (version !== requestVersion.current) return;
+      if (!isCurrent()) return;
 
       setQuestions([formatted]);
       setSelectedAnswer(null);
@@ -78,8 +75,12 @@ const QuizPage = () => {
       setQuestionStartTime(Date.now());
       setEmotion('detecting');
       setSubmitSignal(null);
+      setNextDifficulty(difficulty);
+      setQuestionLoad({status:'ready', difficulty, saved:useSaved});
     } catch (err) {
+      if (!isCurrent()) return;
       console.error('❌ Error fetching quiz:', err);
+      setQuestionLoad({status:'error', difficulty, saved:useSaved});
     }
   }, [age]);
 
@@ -184,17 +185,29 @@ const QuizPage = () => {
   // Fallback for missing name or age
   if (!name || !age) return null;
 
-  // Show loading state while fetching question
-  if (questions.length === 0) {
-    return (
-      <div className="loading">
-        <div className="loading-content">
-          <h2>🎯 Loading Questions...</h2>
-          <p>Get ready for your math adventure!</p>
-        </div>
-      </div>
-    );
-  }
+  const loadingPanel = (
+    <div className="loading-content" role={questionLoad.status === 'error' ? 'alert' : 'status'}>
+      {questionLoad.status === 'error' ? (
+        <>
+          <h2>{questionLoad.saved ? 'No saved question available' : 'AI question unavailable'}</h2>
+          <p>{questionLoad.saved
+            ? 'The saved question bank could be empty. Try AI again.'
+            : 'Please try again in a minute. If the problem continues, sign in again.'}</p>
+          <button type="button" className="btn btn-primary m-2" onClick={() => fetchNextQuestion(questionLoad.difficulty)}>Retry AI</button>
+          {!questionLoad.saved && (
+            <button type="button" className="btn btn-secondary m-2" onClick={() => fetchNextQuestion(questionLoad.difficulty, true)}>Use saved question instead</button>
+          )}
+        </>
+      ) : (
+        <>
+          <h2>{questionLoad.saved ? 'Loading saved question…' : 'Generating your AI question…'}</h2>
+          <p>{questionLoad.saved ? 'Please wait.' : 'Preparing a math question for you. This may take a moment.'}</p>
+        </>
+      )}
+    </div>
+  );
+
+  if (questions.length === 0) return <div className="loading">{loadingPanel}</div>;
 
   const currentQ = questions[0];
 
@@ -240,9 +253,12 @@ const QuizPage = () => {
 
       {/* Question and Options */}
       <div className="question-container">
+        {questionLoad.status !== 'ready' ? loadingPanel : (
+        <>
         <div className="question">
           <h2 className="question-text">{currentQ.question} = ?</h2>
           {['openai','ollama','groq'].includes(currentQ.source) && <small>AI-generated practice</small>}
+          {currentQ.source === 'saved' && <small>Saved practice question</small>}
         </div>
 
         <div className="options-grid">
@@ -279,6 +295,8 @@ const QuizPage = () => {
               </div>
             )}
           </div>
+        )}
+        </>
         )}
       </div>
     </div>
