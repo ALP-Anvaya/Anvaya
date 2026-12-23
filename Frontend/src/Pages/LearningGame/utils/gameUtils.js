@@ -98,7 +98,10 @@ export const playSound = (soundType) => {
  * @param {Array} answerOptions - Array of answer options
  * @returns {Array} Array of bubble objects with positions and colors
  */
-export const createBubblePositions = (answerOptions) => {
+export const createBubblePositions = (answerOptions, bounds) => {
+  const width = bounds?.width || window.innerWidth;
+  const height = bounds?.height || window.innerHeight;
+  const availableWidth = Math.max(0, width - 80);
   const bubbleColors = [
     'bubble-red',
     'bubble-blue', 
@@ -114,14 +117,14 @@ export const createBubblePositions = (answerOptions) => {
   
   const bubbles = answerOptions.map((option, index) => {
     // Generate random positions ensuring bubbles don't overlap too much
-    const x = Math.random() * (window.innerWidth - 100);
-    const y = window.innerHeight + (index * 150) + Math.random() * 100;
+    const x = Math.random() * availableWidth;
+    const y = height + (index * 150) + Math.random() * 100;
     
     return {
       id: `bubble-${index}-${Date.now()}`,
       answer: option.value,
       isCorrect: option.isCorrect,
-      x: Math.max(50, Math.min(x, window.innerWidth - 150)),
+      x: Math.max(0, Math.min(x, availableWidth)),
       y: y,
       color: bubbleColors[index % bubbleColors.length]
     };

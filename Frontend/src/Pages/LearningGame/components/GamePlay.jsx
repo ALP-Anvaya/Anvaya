@@ -36,6 +36,7 @@ const GamePlay = ({
   }, [gameStarted]);
 
   const aiQuestions = useRef([]);
+  const bubbleField = useRef(null);
   const [questionLoading, setQuestionLoading] = useState(true);
 
   // 🧠 Generate a new question + answer options as bubbles
@@ -48,7 +49,8 @@ const GamePlay = ({
 
     setCurrentQuestion(question);
     const answerOptions = questionService.getAnswerOptions(question);
-    const newBubbles = createBubblePositions(answerOptions);
+    const bounds = bubbleField.current?.getBoundingClientRect();
+    const newBubbles = createBubblePositions(answerOptions, bounds);
     setBubbles(newBubbles);
   }, [age, currentLevel]);
 
@@ -304,7 +306,7 @@ const GamePlay = ({
         </div>
       </div>
 
-      {questionLoading && <p role="status" style={{textAlign:'center'}}>Preparing your practice questions…</p>}
+      {questionLoading && <p role="status" className="practice-loading">Preparing your practice questions…</p>}
       {/* ❓ Display Question */}
       {currentQuestion && (
         <div className="question-display">
@@ -318,17 +320,19 @@ const GamePlay = ({
         </div>
       )}
 
-      {/* 🫧 Display Floating Bubbles */}
+      {/* 🫧 Keep the moving answer bubbles below the header and question. */}
+      <div className="bubble-field" ref={bubbleField}>
       {bubbles.map((bubble) => (
         <div
           key={bubble.id}
           onClick={() => handleBubbleClick(bubble)}
           className={`bubble ${bubble.color}`}
-          style={{ left: bubble.x, top: bubble.y }}
+          style={{ left: `clamp(0px, ${bubble.x}px, calc(100% - 80px))`, top: bubble.y }}
         >
           {bubble.answer}
         </div>
       ))}
+      </div>
     </div>
   );
 };

@@ -60,7 +60,7 @@ const HomePage = () => {
           </button>
 
           {/* Desktop Nav Links */}
-          <div className="d-none d-lg-flex ms-auto align-items-center gap-4">
+          <div className="home-nav-links d-flex align-items-center gap-4">
             <a href="#about" className="nav-link fw-semibold">About</a>
             <a href="#features" className="nav-link fw-semibold">Features</a>
             <button className="btn btn-primary" onClick={() => navigate('/login')}>Login</button>
@@ -77,8 +77,7 @@ const HomePage = () => {
               <img 
                 src="/images/besidesl.jpg" 
                 alt="Home Banner" 
-                className="img-fluid custom-img"
-                style={{ width: '500px', height: '500px', objectFit: 'cover' }}
+                className="img-fluid custom-img home-hero-image"
               />
             </div>
 
@@ -138,8 +137,7 @@ const HomePage = () => {
                 <img 
                   src={f.image} 
                   alt={f.title} 
-                  className="img-fluid"
-                  style={{ width: '300px', height: '300px', objectFit: 'cover' }}
+                  className="img-fluid home-feature-image"
                 />
               </div>
 

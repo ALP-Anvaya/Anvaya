@@ -156,7 +156,7 @@ const LearningGame = () => {
   };
 
   // Render the current screen inside a wrapper
-  return <div className="learning-game-wrapper">{renderCurrentScreen()}</div>;
+  return <div className="learning-game-wrapper app-container">{renderCurrentScreen()}</div>;
 };
 
 export default LearningGame;

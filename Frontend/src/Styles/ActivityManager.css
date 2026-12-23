@@ -1,4 +1,5 @@
-.activity-card {
+/* Route/component scope: keep page styling independent of navigation order. */
+.anvaya-activity-scope .activity-card {
   background: #f9f9ff;
   border-radius: 16px;
   padding: 20px;
@@ -7,13 +8,13 @@
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-.student-info {
+.anvaya-activity-scope .student-info {
   display: flex;
   align-items: center;
   margin-bottom: 20px;
 }
 
-.avatar {
+.anvaya-activity-scope .avatar {
   width: 48px;
   height: 48px;
   background: #ccc;
@@ -25,7 +26,7 @@
   margin-right: 15px;
 }
 
-.level-tag {
+.anvaya-activity-scope .level-tag {
   background: #e0e0ff;
   padding: 2px 8px;
   border-radius: 6px;
@@ -33,31 +34,31 @@
   font-size: 12px;
 }
 
-.games-section {
+.anvaya-activity-scope .games-section {
   margin: 20px 0;
 }
 
-.game-toggle {
+.anvaya-activity-scope .game-toggle {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 15px;
 }
 
-.icon {
+.anvaya-activity-scope .icon {
   margin-right: 8px;
 }
 
-.switch {
+.anvaya-activity-scope .switch {
   position: relative;
   display: inline-block;
   width: 44px;
   height: 22px;
 }
-.switch input {
+.anvaya-activity-scope .switch input {
   display: none;
 }
-.slider {
+.anvaya-activity-scope .slider {
   position: absolute;
   cursor: pointer;
   top: 0; left: 0;
@@ -66,7 +67,7 @@
   border-radius: 22px;
   transition: .4s;
 }
-.slider:before {
+.anvaya-activity-scope .slider:before {
   position: absolute;
   content: "";
   height: 18px; width: 18px;
@@ -76,31 +77,31 @@
   transition: .4s;
   border-radius: 50%;
 }
-input:checked + .slider {
+.anvaya-activity-scope input:checked + .slider {
   background-color: #4caf50;
 }
-input:checked + .slider:before {
+.anvaya-activity-scope input:checked + .slider:before {
   transform: translateX(22px);
 }
-.status-labels {
+.anvaya-activity-scope .status-labels {
   margin-top: 20px;
 }
-.status {
+.anvaya-activity-scope .status {
   display: inline-block;
   margin: 5px 10px 0 0;
   padding: 4px 8px;
   border-radius: 6px;
   font-size: 12px;
 }
-.status.green {
+.anvaya-activity-scope .status.green {
   background: #d4edda;
   color: #155724;
 }
-.status.blue {
+.anvaya-activity-scope .status.blue {
   background: #e2e3f3;
   color: #004085;
 }
-.save-btn {
+.anvaya-activity-scope .save-btn {
   margin-top: 20px;
   padding: 8px 16px;
   background-color: #4caf50;
@@ -109,30 +110,30 @@ input:checked + .slider:before {
   border-radius: 8px;
   cursor: pointer;
 }
-.save-btn:hover {
+.anvaya-activity-scope .save-btn:hover {
   background-color: #388e3c;
 }
 
 
-.activity-manager-container {
+.anvaya-activity-scope.activity-manager-container {
   max-width: 800px;
   margin: auto;
   padding: 20px;
 }
 
-.search-bar {
+.anvaya-activity-scope .search-bar {
   width: 100%;
   padding: 10px;
   margin-bottom: 20px;
 }
 
-.student-list {
+.anvaya-activity-scope .student-list {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.student-item {
+.anvaya-activity-scope .student-item {
   background: #eee;
   padding: 8px 14px;
   border-radius: 8px;
@@ -140,20 +141,20 @@ input:checked + .slider:before {
   transition: 0.3s;
 }
 
-.student-item:hover {
+.anvaya-activity-scope .student-item:hover {
   background: #d4edda;
 }
 
-.student-item.selected {
+.anvaya-activity-scope .student-item.selected {
   background: #a0e0a9;
   font-weight: bold;
 }
 
-.activity-section {
+.anvaya-activity-scope .activity-section {
   margin-top: 30px;
 }
 
-.activity-toggle {
+.anvaya-activity-scope .activity-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -162,20 +163,20 @@ input:checked + .slider:before {
 }
 
 /* Toggle switch styles */
-.switch {
+.anvaya-activity-scope .switch {
   position: relative;
   display: inline-block;
   width: 50px;
   height: 24px;
 }
 
-.switch input {
+.anvaya-activity-scope .switch input {
   opacity: 0;
   width: 0;
   height: 0;
 }
 
-.slider {
+.anvaya-activity-scope .slider {
   position: absolute;
   top: 0; left: 0;
   right: 0; bottom: 0;
@@ -184,7 +185,7 @@ input:checked + .slider:before {
   transition: 0.4s;
 }
 
-.slider:before {
+.anvaya-activity-scope .slider:before {
   position: absolute;
   content: "";
   height: 18px;
@@ -196,20 +197,20 @@ input:checked + .slider:before {
   transition: 0.4s;
 }
 
-input:checked + .slider {
+.anvaya-activity-scope input:checked + .slider {
   background-color: #4caf50;
 }
 
-input:checked + .slider:before {
+.anvaya-activity-scope input:checked + .slider:before {
   transform: translateX(26px);
 }
 
-.save-msg {
+.anvaya-activity-scope .save-msg {
   color: green;
   margin-top: 10px;
 }
 
-.activity-manager-container {
+.anvaya-activity-scope.activity-manager-container {
   background: #f8f9fa;
   border-radius: 12px;
   padding: 24px;
@@ -219,7 +220,7 @@ input:checked + .slider:before {
   margin-bottom: 30px;
 }
 
-.activity-manager-container h3 {
+.anvaya-activity-scope.activity-manager-container h3 {
   margin-bottom: 24px;
   color: #333;
   font-size: 1.4rem;
@@ -227,13 +228,13 @@ input:checked + .slider:before {
   text-align: center;
 }
 
-.activity-section {
+.anvaya-activity-scope .activity-section {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.activity-toggle {
+.anvaya-activity-scope .activity-toggle {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -245,30 +246,30 @@ input:checked + .slider:before {
   transition: background 0.3s ease;
 }
 
-.activity-toggle:hover {
+.anvaya-activity-scope .activity-toggle:hover {
   background: #eef6ff;
 }
 
-.activity-toggle label {
+.anvaya-activity-scope .activity-toggle label {
   font-weight: 500;
   color: #333;
 }
 
 /* Custom switch toggle */
-.switch {
+.anvaya-activity-scope .switch {
   position: relative;
   display: inline-block;
   width: 48px;
   height: 26px;
 }
 
-.switch input {
+.anvaya-activity-scope .switch input {
   opacity: 0;
   width: 0;
   height: 0;
 }
 
-.slider {
+.anvaya-activity-scope .slider {
   position: absolute;
   cursor: pointer;
   top: 0;
@@ -280,7 +281,7 @@ input:checked + .slider:before {
   border-radius: 26px;
 }
 
-.slider:before {
+.anvaya-activity-scope .slider:before {
   position: absolute;
   content: "";
   height: 20px;
@@ -292,15 +293,15 @@ input:checked + .slider:before {
   border-radius: 50%;
 }
 
-input:checked + .slider {
+.anvaya-activity-scope input:checked + .slider {
   background-color: #4caf50;
 }
 
-input:checked + .slider:before {
+.anvaya-activity-scope input:checked + .slider:before {
   transform: translateX(22px);
 }
 
-.save-msg {
+.anvaya-activity-scope .save-msg {
   margin-top: 16px;
   font-size: 0.95rem;
   color: #28a745;
@@ -309,7 +310,7 @@ input:checked + .slider:before {
 }
 
 /* Dropdown container if needed */
-select {
+.anvaya-activity-scope select {
   padding: 10px 14px;
   font-size: 15px;
   border: 1px solid #ccc;
@@ -324,17 +325,17 @@ select {
   transition: border-color 0.3s ease;
 }
 
-select:focus {
+.anvaya-activity-scope select:focus {
   border-color: #4caf50;
   outline: none;
 }
 
 /* Optional enhancement for dropdown arrow */
-select::-ms-expand {
+.anvaya-activity-scope select::-ms-expand {
   display: none;
 }
 
-select option {
+.anvaya-activity-scope select option {
   padding: 10px;
   font-size: 14px;
   color: #333;

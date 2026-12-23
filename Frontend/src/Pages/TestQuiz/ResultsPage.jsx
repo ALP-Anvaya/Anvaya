@@ -113,7 +113,7 @@ const ResultsPage = () => {
             <span className="score-number">{score}</span>
             <span className="score-total">/ 100</span>
           </div>
-          <svg className="score-ring" width="200" height="200">
+          <svg className="score-ring" viewBox="0 0 200 200" width="200" height="200" aria-hidden="true">
             {/* 🟤 Background circle */}
             <circle
               cx="100"

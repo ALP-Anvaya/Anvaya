@@ -151,7 +151,7 @@ const AddStudentForm = ({ onCancel, onSave }) => {
   };
 
   return (
-    <div className="form-card">
+    <div className="form-card anvaya-form-scope">
       <h3>Add New Patient</h3>
       <form className="form-grid" onSubmit={handleSubmit}>
         {/* 📋 Render form inputs dynamically */}
@@ -180,7 +180,7 @@ const AddStudentForm = ({ onCancel, onSave }) => {
         {/* 📷 Webcam + Canvas for facial landmark preview */}
         <div className="form-row">
           <label>Live Facial Landmarks</label>
-          <div style={{ position: 'relative', width: 250, height: 180 }}>
+          <div className="landmark-preview">
             <Webcam
               ref={webcamRef}
               audio={false}
@@ -196,8 +196,8 @@ const AddStudentForm = ({ onCancel, onSave }) => {
                 position: 'absolute',
                 top: 0,
                 left: 0,
-                width: 250,
-                height: 180,
+                width: '100%',
+                height: '100%',
                 pointerEvents: 'none'
               }}
             />

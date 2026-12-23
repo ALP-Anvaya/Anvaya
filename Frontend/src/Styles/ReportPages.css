@@ -1,6 +1,7 @@
+/* Route/component scope: keep page styling independent of navigation order. */
 /* ReportPage.css */
 
-body {
+.anvaya-page--report {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   background-color: #fafafa;
   margin: 0;
@@ -8,30 +9,30 @@ body {
   color: #333;
 }
 
-.report-page {
+:where(.anvaya-page--report) .report-page {
   padding: 2rem;
   max-width: 1000px;
   margin: auto;
 }
 
-.report-header {
+:where(.anvaya-page--report) .report-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.5rem;
 }
 
-.report-header h2 {
+:where(.anvaya-page--report) .report-header h2 {
   margin: 0;
   color: #37474f;
 }
 
-.subtext {
+:where(.anvaya-page--report) .subtext {
   font-size: 0.95rem;
   color: #607d8b;
 }
 
-.back-btn {
+:where(.anvaya-page--report) .back-btn {
   background-color: #aed581;
   border: none;
   color: white;
@@ -42,12 +43,12 @@ body {
   transition: 0.3s ease;
 }
 
-.back-btn:hover {
+:where(.anvaya-page--report) .back-btn:hover {
   background-color: #9ccc65;
 }
 
 /* Card Style */
-.section-card {
+:where(.anvaya-page--report) .section-card {
      border: 1px dashed #ccc;
   background: white;
   padding: 1.5rem;
@@ -56,33 +57,33 @@ body {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.section-card h3 {
+:where(.anvaya-page--report) .section-card h3 {
   margin-top: 0;
   color: #5c6bc0;
 }
 
-.status {
+:where(.anvaya-page--report) .status {
   font-size: 1rem;
   color: #455a64;
 }
 
-.trend {
+:where(.anvaya-page--report) .trend {
   font-size: 0.9rem;
   margin-bottom: 1rem;
 }
 
-.green {
+:where(.anvaya-page--report) .green {
   color: #43a047;
 }
 
 /* Stats Row */
-.stats-row {
+:where(.anvaya-page--report) .stats-row {
   display: flex;
   gap: 1rem;
   margin-bottom: 2rem;
 }
 
-.mini-card {
+:where(.anvaya-page--report) .mini-card {
   flex: 1;
   background:white;
    border: 1px dashed #ccc;
@@ -92,52 +93,51 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
 }
 
-.label {
+:where(.anvaya-page--report) .label {
   font-size: 0.85rem;
   color: #757575;
 }
 
-.value {
+:where(.anvaya-page--report) .value {
   font-size: 1.5rem;
   color: #37474f;
   font-weight: 600;
 }
 
 /* Chart Row */
-.chart-row {
+:where(.anvaya-page--report) .chart-row {
   display: flex;
   gap: 2rem;
   flex-wrap: wrap;
 }
 
 /* Skill Progress */
-.progress-container {
+:where(.anvaya-page--report) .progress-container {
   margin-bottom: 1rem;
 }
 
-.progress-container span {
+:where(.anvaya-page--report) .progress-container span {
   font-size: 0.9rem;
   color: #333;
   display: block;
   margin-bottom: 0.3rem;
 }
 
-.progress-bar {
+:where(.anvaya-page--report) .progress-bar {
   background-color: #cfd8dc;
   border-radius: 10px;
   height: 10px;
   width: 100%;
 }
 
-.fill {
+:where(.anvaya-page--report) .fill {
   background-color: #9575cd;
   height: 10px;
   border-radius: 10px;
 }
 
 /* Recommendation Section */
-select,
-textarea {
+:where(.anvaya-page--report) select, :where(.anvaya-page--report) textarea {
   width: 100%;
   padding: 0.7rem;
   margin-top: 0.5rem;
@@ -150,7 +150,7 @@ textarea {
   font-family: inherit;
 }
 
-.save-btn {
+:where(.anvaya-page--report) .save-btn {
   background-color: #4db6ac;
   color: white;
   border: none;
@@ -161,43 +161,42 @@ textarea {
   transition: background 0.3s ease;
 }
 
-.save-btn:hover {
+:where(.anvaya-page--report) .save-btn:hover {
   background-color: #00897b;
 }
 
 /* Responsive Adjustments */
 @media (max-width: 768px) {
-  .stats-row,
-  .chart-row {
+  :where(.anvaya-page--report) .stats-row, :where(.anvaya-page--report) .chart-row {
     flex-direction: column;
   }
 }
 
 /* Highlighted text styling for student ID and difficulty */
-.highlight-text {
+:where(.anvaya-page--report) .highlight-text {
   color: #f6e426;
   font-weight: 600;
 }
 
 /* Label titles for static text like 'Student Report:' and 'Learning Difficulty:' */
-.label-title {
+:where(.anvaya-page--report) .label-title {
   color: #d7ec1b; /* Indigo shade */
   font-weight: 600;
   margin-right: 4px;
 }
 
 
-.performance-summary {
+:where(.anvaya-page--report) .performance-summary {
   margin-top: 10px;
   padding-left: 20px;
   font-size: 0.95rem;
   color: #444;
 }
-.performance-summary li {
+:where(.anvaya-page--report) .performance-summary li {
   margin-bottom: 4px;
 }
 
-.note-display-box {
+:where(.anvaya-page--report) .note-display-box {
   background-color: #f0f2fa;
   border-left: 4px solid #6c5ce7;
   padding: 10px;
@@ -206,14 +205,14 @@ textarea {
   color: #333;
 }
 
-.recommendation-select {
+:where(.anvaya-page--report) .recommendation-select {
   margin-bottom: 15px;
   padding: 8px;
   border-radius: 5px;
   border: 1px solid #ccc;
 }
 
-.note-display-box {
+:where(.anvaya-page--report) .note-display-box {
   background-color: #f9f9f9;
   border-left: 4px solid #993366;
   padding: 10px 15px;

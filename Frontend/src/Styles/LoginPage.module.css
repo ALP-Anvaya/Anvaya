@@ -117,3 +117,20 @@
 .imageContainer {
   margin-top: 20px;
 }
+
+/* Keep the form and back action in normal document flow, even on short screens. */
+.leftsection, .rightsection { min-width: 0; }
+.leftsection { padding: clamp(24px, 4vw, 60px); }
+.rightsection { align-items: center; justify-content: center; gap: 20px; padding: clamp(24px, 4vw, 60px); }
+.leftsection img { max-width: 100%; height: auto; }
+.backbtn { position: static; align-self: flex-start; margin-left: 0; }
+.formcontainer { width: min(100%, 500px); padding: clamp(20px, 4vw, 40px); }
+.formcontainer input, .formcontainer select { box-sizing: border-box; max-width: 100%; }
+@media (max-width: 768px) {
+  .loginpage { flex-direction: column; }
+  .leftsection { border-right: 0; padding: 24px 20px; }
+  .leftsection h2 { font-size: 1.5rem; }
+  .leftsection p { margin-bottom: 12px; }
+  .leftsection img { width: min(180px, 100%); }
+  .rightsection { order: -1; padding: 20px 16px 32px; }
+}

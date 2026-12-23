@@ -76,8 +76,15 @@ const ActivityManager = ({ student }) => {
     { key: 'game2', label: 'Focus Master' },
   ];
 
+  if (!student) return (
+    <div className="activity-manager-container anvaya-activity-scope">
+      <h3>Activity Manager</h3>
+      <p>Select a patient from the therapist dashboard to manage their activities.</p>
+    </div>
+  );
+
   return (
-    <div className="activity-manager-container">
+    <div className="activity-manager-container anvaya-activity-scope">
       <h3>{student.studentName}'s Activities</h3>
 
       <div className="activity-section">

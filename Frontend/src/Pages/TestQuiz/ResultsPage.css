@@ -1,4 +1,5 @@
-.results-page {
+/* Route/component scope: keep page styling independent of navigation order. */
+:where(.anvaya-page--quiz-results) .results-page {
   min-height: 100vh;
   padding: 20px;
   font-family: 'Comic Sans MS', cursive, sans-serif;
@@ -7,16 +8,16 @@
 }
 
 /* Backgrounds for scores */
-.results-page.high-score {
+:where(.anvaya-page--quiz-results) .results-page.high-score {
   background: linear-gradient(135deg, #10b981, #059669, #047857);
 }
 
-.results-page.low-score {
+:where(.anvaya-page--quiz-results) .results-page.low-score {
   background: linear-gradient(135deg, #f59e0b, #d97706, #b45309);
 }
 
 /* Confetti */
-.confetti-container {
+:where(.anvaya-page--quiz-results) .confetti-container {
   position: absolute;
   top: 0;
   left: 0;
@@ -26,15 +27,15 @@
   z-index: 1;
 }
 
-.confetti {
+:where(.anvaya-page--quiz-results) .confetti {
   position: absolute;
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  animation: fall 3s linear infinite;
+  animation: anvaya-quiz-results-fall 3s linear infinite;
 }
 
-@keyframes fall {
+@keyframes anvaya-quiz-results-fall {
   from {
     transform: translateY(-100vh) rotate(0deg);
     opacity: 1;
@@ -46,7 +47,7 @@
 }
 
 /* Results Card */
-.results-container {
+:where(.anvaya-page--quiz-results) .results-container {
   max-width: 600px;
   margin: 0 auto;
   background: rgba(255, 255, 255, 0.95);
@@ -60,30 +61,30 @@
   transform: translateY(50px);
 }
 
-.results-container.animate {
-  animation: slideUpFade 1s ease-out forwards;
+:where(.anvaya-page--quiz-results) .results-container.animate {
+  animation: anvaya-quiz-results-slideUpFade 1s ease-out forwards;
 }
 
-@keyframes slideUpFade {
+@keyframes anvaya-quiz-results-slideUpFade {
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-.results-header {
+:where(.anvaya-page--quiz-results) .results-header {
   margin-bottom: 40px;
 }
 
-.results-title {
+:where(.anvaya-page--quiz-results) .results-title {
   font-size: 3rem;
   margin: 0 0 16px 0;
   color: #1f2937;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-  animation: titleBounce 2s ease-in-out infinite;
+  animation: anvaya-quiz-results-titleBounce 2s ease-in-out infinite;
 }
 
-@keyframes titleBounce {
+@keyframes anvaya-quiz-results-titleBounce {
   0%, 100% {
     transform: translateY(0);
   }
@@ -92,21 +93,21 @@
   }
 }
 
-.player-name {
+:where(.anvaya-page--quiz-results) .player-name {
   font-size: 1.5rem;
   color: #6b7280;
   margin: 0;
 }
 
 /* Score Circle */
-.score-circle {
+:where(.anvaya-page--quiz-results) .score-circle {
   position: relative;
   width: 200px;
   height: 200px;
   margin: 0 auto 40px auto;
 }
 
-.score-display {
+:where(.anvaya-page--quiz-results) .score-display {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -114,7 +115,7 @@
   z-index: 2;
 }
 
-.score-number {
+:where(.anvaya-page--quiz-results) .score-number {
   font-size: 3rem;
   font-weight: bold;
   color: #1f2937;
@@ -122,32 +123,32 @@
   line-height: 1;
 }
 
-.score-total {
+:where(.anvaya-page--quiz-results) .score-total {
   font-size: 1.2rem;
   color: #6b7280;
 }
 
-.score-ring {
+:where(.anvaya-page--quiz-results) .score-ring {
   position:fixed;
   top: 187px;
   left:500px ;
 }
 
-.score-progress {
+:where(.anvaya-page--quiz-results) .score-progress {
   transition: stroke-dashoffset 1s ease-out;
   transform: rotate(-90deg);
   transform-origin: center;
 }
 
 /* Stats Section */
-.stats-container {
+:where(.anvaya-page--quiz-results) .stats-container {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 20px;
   margin-bottom: 40px;
 }
 
-.stat-item {
+:where(.anvaya-page--quiz-results) .stat-item {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -157,21 +158,21 @@
   text-align: left;
 }
 
-.stat-emoji {
+:where(.anvaya-page--quiz-results) .stat-emoji {
   font-size: 2rem;
 }
 
-.stat-info {
+:where(.anvaya-page--quiz-results) .stat-info {
   flex: 1;
 }
 
-.stat-label {
+:where(.anvaya-page--quiz-results) .stat-label {
   font-size: 0.9rem;
   color: #6b7280;
   margin: 0 0 4px 0;
 }
 
-.stat-value {
+:where(.anvaya-page--quiz-results) .stat-value {
   font-size: 1.3rem;
   font-weight: bold;
   color: #1f2937;
@@ -179,49 +180,46 @@
 }
 
 /* Message Section */
-.message-container {
+:where(.anvaya-page--quiz-results) .message-container {
   margin-bottom: 40px;
 }
 
-.success-message,
-.encouragement-message {
+:where(.anvaya-page--quiz-results) .success-message, :where(.anvaya-page--quiz-results) .encouragement-message {
   padding: 30px;
   border-radius: 20px;
   margin-bottom: 20px;
 }
 
-.success-message {
+:where(.anvaya-page--quiz-results) .success-message {
   background: linear-gradient(135deg, #d1fae5, #a7f3d0);
   color: #065f46;
 }
 
-.encouragement-message {
+:where(.anvaya-page--quiz-results) .encouragement-message {
   background: linear-gradient(135deg, #fef3c7, #fde68a);
   color: #92400e;
 }
 
-.success-message h2,
-.encouragement-message h2 {
+:where(.anvaya-page--quiz-results) .success-message h2, :where(.anvaya-page--quiz-results) .encouragement-message h2 {
   font-size: 2rem;
   margin: 0 0 16px 0;
 }
 
-.success-message p,
-.encouragement-message p {
+:where(.anvaya-page--quiz-results) .success-message p, :where(.anvaya-page--quiz-results) .encouragement-message p {
   font-size: 1.1rem;
   line-height: 1.6;
   margin: 0 0 20px 0;
 }
 
 /* Badges */
-.badges {
+:where(.anvaya-page--quiz-results) .badges {
   display: flex;
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
 }
 
-.badge {
+:where(.anvaya-page--quiz-results) .badge {
   background: rgba(255, 255, 255, 0.3);
   padding: 8px 16px;
   border-radius: 20px;
@@ -230,7 +228,7 @@
 }
 
 /* Tips (for low score) */
-.tips {
+:where(.anvaya-page--quiz-results) .tips {
   text-align: left;
   background: rgba(255, 255, 255, 0.3);
   padding: 20px;
@@ -238,26 +236,25 @@
   margin-top: 20px;
 }
 
-.tips ul {
+:where(.anvaya-page--quiz-results) .tips ul {
   margin: 12px 0 0 0;
   padding-left: 20px;
 }
 
-.tips li {
+:where(.anvaya-page--quiz-results) .tips li {
   margin-bottom: 8px;
   line-height: 1.4;
 }
 
 /* Buttons */
-.action-buttons {
+:where(.anvaya-page--quiz-results) .action-buttons {
   display: flex;
   gap: 20px;
   justify-content: center;
   flex-wrap: wrap;
 }
 
-.restart-button,
-.new-quiz-button {
+:where(.anvaya-page--quiz-results) .restart-button, :where(.anvaya-page--quiz-results) .new-quiz-button {
   padding: 16px 32px;
   font-size: 1.2rem;
   font-weight: bold;
@@ -269,68 +266,64 @@
   min-width: 160px;
 }
 
-.restart-button {
+:where(.anvaya-page--quiz-results) .restart-button {
   background: linear-gradient(135deg, #3b82f6, #2563eb);
   color: white;
 }
 
-.new-quiz-button {
+:where(.anvaya-page--quiz-results) .new-quiz-button {
   background: linear-gradient(135deg, #8b5cf6, #7c3aed);
   color: white;
 }
 
-.restart-button:hover,
-.new-quiz-button:hover {
+:where(.anvaya-page--quiz-results) .restart-button:hover, :where(.anvaya-page--quiz-results) .new-quiz-button:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
 /* Mobile Responsiveness */
 @media (max-width: 640px) {
-  .results-container {
+  :where(.anvaya-page--quiz-results) .results-container {
     padding: 24px 20px;
     margin: 16px;
   }
 
-  .results-title {
+  :where(.anvaya-page--quiz-results) .results-title {
     font-size: 2rem;
   }
 
-  .score-circle {
+  :where(.anvaya-page--quiz-results) .score-circle {
     width: 160px;
     height: 160px;
   }
 
-  .score-number {
+  :where(.anvaya-page--quiz-results) .score-number {
     font-size: 2.5rem;
   }
 
-  .stats-container {
+  :where(.anvaya-page--quiz-results) .stats-container {
     grid-template-columns: 1fr;
     gap: 16px;
   }
 
-  .stat-item {
+  :where(.anvaya-page--quiz-results) .stat-item {
     padding: 16px;
   }
 
-  .success-message,
-  .encouragement-message {
+  :where(.anvaya-page--quiz-results) .success-message, :where(.anvaya-page--quiz-results) .encouragement-message {
     padding: 20px;
   }
 
-  .success-message h2,
-  .encouragement-message h2 {
+  :where(.anvaya-page--quiz-results) .success-message h2, :where(.anvaya-page--quiz-results) .encouragement-message h2 {
     font-size: 1.5rem;
   }
 
-  .action-buttons {
+  :where(.anvaya-page--quiz-results) .action-buttons {
     flex-direction: column;
     gap: 16px;
   }
 
-  .restart-button,
-  .new-quiz-button {
+  :where(.anvaya-page--quiz-results) .restart-button, :where(.anvaya-page--quiz-results) .new-quiz-button {
     width: 100%;
     min-width: auto;
   }

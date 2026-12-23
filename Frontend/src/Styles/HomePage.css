@@ -1,118 +1,114 @@
+/* Route/component scope: keep page styling independent of navigation order. */
 /* General Styles */
-body {
+.anvaya-page--home {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 /* Navbar */
-.navbar {
+:where(.anvaya-page--home) .navbar {
   background-color: #ffffff;
 }
 
-.navbar .btn-primary {
+:where(.anvaya-page--home) .navbar .btn-primary {
   background-color: #4caf50;
   border: none;
 }
 
-.navbar .btn-primary:hover {
+:where(.anvaya-page--home) .navbar .btn-primary:hover {
   background-color: #388e3c;
 }
 
 /* Hero Section */
-.hero-section {
+:where(.anvaya-page--home) .hero-section {
   background: linear-gradient(to bottom right, #e1f5fe, #f1f8e9);
   padding: 80px 0;
 }
 
-.hero-section img {
+:where(.anvaya-page--home) .hero-section img {
   max-width: 100%;
   height: auto;
   border-radius: 12px;
 }
 
-.hero-section .btn-primary {
+:where(.anvaya-page--home) .hero-section .btn-primary {
   background-color: #1976d2;
   border: none;
 }
 
-.hero-section .btn-primary:hover {
+:where(.anvaya-page--home) .hero-section .btn-primary:hover {
   background-color: #1565c0;
 }
 
 /* About Section */
-.about-section {
+:where(.anvaya-page--home) .about-section {
   background: #fafafa;
 }
 
-.about-section h2 {
+:where(.anvaya-page--home) .about-section h2 {
   color: #2e7d32;
 }
 
-.about-text {
+:where(.anvaya-page--home) .about-text {
   text-align: center;
 }
 
 /* Feature Section */
-#features {
+:where(.anvaya-page--home) #features {
   background: #ffffff;
 }
 
-#features .row {
+:where(.anvaya-page--home) #features .row {
   margin-bottom: 60px;
 }
 
-#features img {
+:where(.anvaya-page--home) #features img {
   width: 160px;
   height: 160px;
   object-fit: cover;
   border-radius: 12px;
 }
 
-#features h4 {
+:where(.anvaya-page--home) #features h4 {
   color: #1e88e5;
 }
 
-#features p {
+:where(.anvaya-page--home) #features p {
   font-size: 1rem;
 }
 
 /* Footer */
-.footer-section {
+:where(.anvaya-page--home) .footer-section {
   background: linear-gradient(to bottom right, #e1f5fe, #f1f8e9);
   color: #000000;
   font-size: 0.95rem;
 }
 
-.footer-section p {
+:where(.anvaya-page--home) .footer-section p {
   margin: 0.25rem 0;
 }
 
 /* AOS Animations Override */
-[data-aos] {
+:where(.anvaya-page--home) [data-aos] {
   transition-duration: 1s !important;
   transition-timing-function: ease-in-out !important;
 }
 
 /* Responsive Styles */
 @media (max-width: 768px) {
-  .hero-section,
-  .about-section,
-  #features {
+  :where(.anvaya-page--home) .hero-section, :where(.anvaya-page--home) .about-section, :where(.anvaya-page--home) #features {
     text-align: center;
   }
 
-  .hero-section .row,
-  .about-section .row,
-  #features .row {
+  :where(.anvaya-page--home) .hero-section .row, :where(.anvaya-page--home) .about-section .row, :where(.anvaya-page--home) #features .row {
     flex-direction: column !important;
   }
 
-  .hero-section .btn,
-  .cta-section .btn {
+  :where(.anvaya-page--home) .hero-section .btn, :where(.anvaya-page--home) .cta-section .btn {
     width: 100%;
     justify-content: center;
   }
 
-  #features .row {
+  :where(.anvaya-page--home) #features .row {
     text-align: center;
   }
 }

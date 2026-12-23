@@ -1,4 +1,5 @@
-.game-results-container {
+/* Route/component scope: keep page styling independent of navigation order. */
+:where(.anvaya-page--focus-game) .game-results-container {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -7,7 +8,7 @@
   padding: 2rem;
 }
 
-.game-results-message {
+:where(.anvaya-page--focus-game) .game-results-message {
   text-align: center;
   background: #fff3cd;
   border-radius: 16px;
@@ -16,19 +17,19 @@
   max-width: 500px;
 }
 
-.game-results-message h1 {
+:where(.anvaya-page--focus-game) .game-results-message h1 {
   font-size: 2.5rem;
   color: #d97706;
   margin: 1rem 0;
 }
 
-.game-results-message p {
+:where(.anvaya-page--focus-game) .game-results-message p {
   font-size: 1.2rem;
   color: #5c4033;
   margin: 0.5rem 0;
 }
 
-.result-buttons {
+:where(.anvaya-page--focus-game) .result-buttons {
   display: flex;
   gap: 1rem;
   justify-content: center;
@@ -36,8 +37,7 @@
   flex-wrap: wrap;
 }
 
-.restart-btn,
-.dashboard-btn {
+:where(.anvaya-page--focus-game) .restart-btn, :where(.anvaya-page--focus-game) .dashboard-btn {
   background-color: #f59e0b;
   color: white;
   padding: 0.75rem 1.5rem;
@@ -48,14 +48,14 @@
   transition: background 0.3s ease;
 }
 
-.dashboard-btn {
+:where(.anvaya-page--focus-game) .dashboard-btn {
   background-color: #10b981;
 }
 
-.restart-btn:hover {
+:where(.anvaya-page--focus-game) .restart-btn:hover {
   background-color: #d97706;
 }
 
-.dashboard-btn:hover {
+:where(.anvaya-page--focus-game) .dashboard-btn:hover {
   background-color: #059669;
 }

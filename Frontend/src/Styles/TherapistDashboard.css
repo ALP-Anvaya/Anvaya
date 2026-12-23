@@ -1,4 +1,5 @@
-.dashboard-wrapper {
+/* Route/component scope: keep page styling independent of navigation order. */
+:where(.anvaya-page--therapist) .dashboard-wrapper {
   display: flex;
   min-height: 100vh;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -6,7 +7,7 @@
 }
 
 /* Toggle Button */
-.toggle-control {
+:where(.anvaya-page--therapist) .toggle-control {
   position: fixed;
   top: 16px;
   left: 16px;
@@ -22,7 +23,7 @@
 }
 
 /* Sidebar */
-.sidebar {
+:where(.anvaya-page--therapist) .sidebar {
   width: 240px;
   background: linear-gradient(to bottom right, #e1f5fe, #f1f8e9);
   padding: 20px;
@@ -30,17 +31,17 @@
   box-shadow: 2px 0 6px rgba(0, 0, 0, 0.1);
 }
 
-.sidebar.collapsed {
+:where(.anvaya-page--therapist) .sidebar.collapsed {
   width: 70px;
 }
 
-.sidebar ul {
+:where(.anvaya-page--therapist) .sidebar ul {
   list-style: none;
   padding: 0;
   margin-top: 60px;
 }
 
-.sidebar li {
+:where(.anvaya-page--therapist) .sidebar li {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -54,16 +55,16 @@
   font-size: 16px;
 }
 
-.sidebar li:hover {
+:where(.anvaya-page--therapist) .sidebar li:hover {
   background-color: #e3f2fd;
 }
 
-.sidebar.collapsed li span {
+:where(.anvaya-page--therapist) .sidebar.collapsed li span {
   display: none;
 }
 
 /* Main Section */
-.main-section {
+:where(.anvaya-page--therapist) .main-section {
   flex-grow: 1;
   background-color: #ffffff;
   padding: 20px;
@@ -71,12 +72,12 @@
   margin-left: 0px;
 }
 
-.main-section.collapsed {
+:where(.anvaya-page--therapist) .main-section.collapsed {
   margin-left: 70px;
 }
 
 /* Navbar */
-.navbar {
+:where(.anvaya-page--therapist) .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -86,7 +87,7 @@
   margin-bottom: 20px;
 }
 
-.logo-text {
+:where(.anvaya-page--therapist) .logo-text {
   font-size: 24px;
   font-weight: 500;
   color: #2e7d32;
@@ -94,13 +95,13 @@
 }
 
 /* Right Nav */
-.right-nav {
+:where(.anvaya-page--therapist) .right-nav {
   display: flex;
   align-items: center;
   gap: 15px;
 }
 
-.logout-btn {
+:where(.anvaya-page--therapist) .logout-btn {
   background-color: #be3314;
   color: white;
   border: none;
@@ -110,12 +111,12 @@
   font-size: 14px;
 }
 
-.logout-btn:hover {
+:where(.anvaya-page--therapist) .logout-btn:hover {
   background-color: #388e3c;
 }
 
 /* Welcome Message */
-.welcome {
+:where(.anvaya-page--therapist) .welcome {
   font-size: 22px;
   font-weight: 500;
   color: #2e7d32;
@@ -123,13 +124,13 @@
 }
 
 /* Student Cards */
-.student-cards {
+:where(.anvaya-page--therapist) .student-cards {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
 }
 
-.student-card {
+:where(.anvaya-page--therapist) .student-card {
   width: 220px;
   height: 220px;
   background: linear-gradient(to bottom right, #e3f2fd, #f1f8e9);
@@ -143,26 +144,26 @@
   transition: all 0.2s ease;
 }
 
-.student-card:hover {
+:where(.anvaya-page--therapist) .student-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 10px 25px rgba(21, 101, 192, 0.15);
 }
 
-.student-card h3 {
+:where(.anvaya-page--therapist) .student-card h3 {
   font-size: 1.25rem;
   color: #1976d2;
   margin-bottom: 6px;
   font-weight: 500;
 }
 
-.student-card p {
+:where(.anvaya-page--therapist) .student-card p {
   font-size: 1.05rem;
   margin: 4px 0;
   color: #333;
   font-weight: normal;
 }
 
-.student-card button {
+:where(.anvaya-page--therapist) .student-card button {
   background-color: #1565c0;
   color: white;
   border: none;
@@ -172,17 +173,17 @@
   font-size: 14px;
 }
 
-.student-card button:hover {
+:where(.anvaya-page--therapist) .student-card button:hover {
   background-color: #0d47a1;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .dashboard-wrapper {
+  :where(.anvaya-page--therapist) .dashboard-wrapper {
     flex-direction: column;
   }
 
-  .sidebar {
+  :where(.anvaya-page--therapist) .sidebar {
     width: 100%;
     flex-direction: row;
     position: absolute;
@@ -190,27 +191,27 @@
     padding: 10px 0;
   }
 
-  .sidebar.collapsed {
+  :where(.anvaya-page--therapist) .sidebar.collapsed {
     width: 100%;
   }
-    .sidebar ul {
+    :where(.anvaya-page--therapist) .sidebar ul {
         flex-direction: row;
         justify-content: space-around;
     }
-    .sidebar li {
+    :where(.anvaya-page--therapist) .sidebar li {
         flex: 1;
         justify-content: center;
         text-align: center;
     }
-  .main-section {
+  :where(.anvaya-page--therapist) .main-section {
     padding: 0px;
   }
 
-  .student-cards {
+  :where(.anvaya-page--therapist) .student-cards {
     justify-content: center;
   }
 
-  .student-card {
+  :where(.anvaya-page--therapist) .student-card {
     width: 90%;
   }
 }

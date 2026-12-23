@@ -1,4 +1,5 @@
-.start-page {
+/* Route/component scope: keep page styling independent of navigation order. */
+:where(.anvaya-page--quiz-start) .start-page {
   position: fixed;
   top: 0;
   left: 0;
@@ -15,7 +16,7 @@
   z-index: 1000;
 }
 
-.start-container {
+:where(.anvaya-page--quiz-start) .start-container {
   background: rgba(255, 255, 255, 0.95);
   padding: 40px;
   border-radius: 24px;
@@ -23,13 +24,13 @@
   text-align: center;
   max-width: 500px;
   width: 100%;
-  animation: slideUp 0.8s ease-out;
+  animation: anvaya-quiz-start-slideUp 0.8s ease-out;
   position: relative;
   z-index: 1;
   box-sizing: border-box;
 }
 
-@keyframes slideUp {
+@keyframes anvaya-quiz-start-slideUp {
   from {
     opacity: 0;
     transform: translateY(50px);
@@ -40,20 +41,20 @@
   }
 }
 
-.title-section {
+:where(.anvaya-page--quiz-start) .title-section {
   margin-bottom: 40px;
 }
 
-.start-main-title {
+:where(.anvaya-page--quiz-start) .start-main-title {
   font-size: 4rem;
   margin: 0 0 16px 0;
   color: #c026d3; /* 🟣 Vivid Violet */
   font-family: 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-  animation: bounce 2s infinite;
+  animation: anvaya-quiz-start-bounce 2s infinite;
 }
 
-@keyframes bounce {
+@keyframes anvaya-quiz-start-bounce {
   0%, 20%, 50%, 80%, 100% {
     transform: translateY(0);
   }
@@ -65,7 +66,7 @@
   }
 }
 
-.start-subtitle {
+:where(.anvaya-page--quiz-start) .start-subtitle {
   font-size: 2rem;
   color: #be185d; /* 🌺 Deep Rose */
   font-family: 'Fredoka', 'Comic Sans MS', cursive, sans-serif;
@@ -73,11 +74,11 @@
   margin: 0;
 }
 
-.form-section {
+:where(.anvaya-page--quiz-start) .form-section {
   margin-bottom: 40px;
 }
 
-.start-button {
+:where(.anvaya-page--quiz-start) .start-button {
   width: 100%;
   padding: 18px;
   font-size: 1.3rem;
@@ -94,28 +95,28 @@
   box-sizing: border-box;
 }
 
-.start-button.active {
+:where(.anvaya-page--quiz-start) .start-button.active {
   opacity: 1;
   transform: scale(1);
 }
 
-.start-button.active:hover {
+:where(.anvaya-page--quiz-start) .start-button.active:hover {
   transform: scale(1.05);
   box-shadow: 0 12px 24px rgba(16, 185, 129, 0.3);
 }
 
-.start-button:disabled {
+:where(.anvaya-page--quiz-start) .start-button:disabled {
   cursor: not-allowed;
 }
 
-.info-section {
+:where(.anvaya-page--quiz-start) .info-section {
   display: flex;
   justify-content: space-around;
   gap: 16px;
   flex-wrap: wrap;
 }
 
-.info-card {
+:where(.anvaya-page--quiz-start) .info-card {
   flex: 1;
   min-width: 120px;
   padding: 16px;
@@ -124,13 +125,13 @@
   text-align: center;
 }
 
-.info-card .emoji {
+:where(.anvaya-page--quiz-start) .info-card .emoji {
   font-size: 2rem;
   display: block;
   margin-bottom: 8px;
 }
 
-.info-card p {
+:where(.anvaya-page--quiz-start) .info-card p {
   margin: 0;
   font-size: 0.9rem;
   font-weight: bold;
@@ -139,39 +140,39 @@
 
 /* Responsive styles */
 @media (max-width: 640px) {
-  .start-page {
+  :where(.anvaya-page--quiz-start) .start-page {
     padding: 16px;
   }
 
-  .start-container {
+  :where(.anvaya-page--quiz-start) .start-container {
     padding: 24px;
     width: calc(100% - 32px);
   }
 
-  .start-main-title {
+  :where(.anvaya-page--quiz-start) .start-main-title {
     font-size: 2rem;
   }
 
-  .info-section {
+  :where(.anvaya-page--quiz-start) .info-section {
     flex-direction: column;
   }
 }
 
 @media (max-width: 480px) {
-  .start-page {
+  :where(.anvaya-page--quiz-start) .start-page {
     padding: 12px;
   }
 
-  .start-container {
+  :where(.anvaya-page--quiz-start) .start-container {
     padding: 20px;
     width: calc(100% - 24px);
   }
 
-  .start-main-title {
+  :where(.anvaya-page--quiz-start) .start-main-title {
     font-size: 1.8rem;
   }
 
-  .start-subtitle {
+  :where(.anvaya-page--quiz-start) .start-subtitle {
     font-size: 1rem;
   }
 }

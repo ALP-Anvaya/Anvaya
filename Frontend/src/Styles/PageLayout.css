@@ -1,0 +1,252 @@
+/* Responsive layout corrections. Route-specific palettes, typography and effects
+   remain in their original (now scoped) stylesheets. */
+.anvaya-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flow-root;
+}
+.anvaya-page, .anvaya-page * { box-sizing: border-box; }
+.anvaya-route-loading { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+
+/* Home: keep all navigation actions available and images fluid. */
+.anvaya-page--home .navbar .container { display: flex; flex-wrap: wrap; gap: 12px; }
+.anvaya-page--home .home-nav-links { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.anvaya-page--home .home-hero-image { width: min(100%, 500px); aspect-ratio: 1; height: auto; object-fit: cover; }
+.anvaya-page--home #features .home-feature-image { width: min(100%, 300px); aspect-ratio: 1; height: auto; object-fit: cover; }
+.anvaya-page--home :is(.hero-section, #features) .row { row-gap: 24px; }
+.anvaya-page--home .hero-section .btn { max-width: 100%; }
+@media (max-width: 575px) {
+  .anvaya-page--home .home-nav-links { width: 100%; margin: 0; justify-content: space-between; gap: 12px !important; }
+  .anvaya-page--home .hero-section .col-md-6 { width: 100%; }
+}
+
+/* All three dashboards: sidebars occupy their own width instead of overlapping
+   the main content; card grids reflow with available space. */
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .dashboard-wrapper {
+  align-items: stretch;
+  min-width: 0;
+}
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .toggle-control {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+}
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .sidebar {
+  position: relative;
+  flex: 0 0 240px;
+  width: 240px;
+  min-width: 0;
+  padding: 72px 20px 24px;
+}
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .sidebar.collapsed {
+  flex-basis: 70px;
+  width: 70px;
+  padding-inline: 10px;
+}
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .sidebar ul { margin: 0; padding: 0; }
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .sidebar li { white-space: normal; overflow-wrap: anywhere; }
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .sidebar.collapsed li { justify-content: center; padding-inline: 4px; }
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .sidebar .logo-container { margin-bottom: 24px; }
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) :is(.main-section,.main-section.collapsed) {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-left: 0;
+  padding: clamp(16px, 2.5vw, 32px);
+}
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .navbar {
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .right-nav { min-width: 0; flex-wrap: wrap; gap: 12px; overflow-wrap: anywhere; }
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .main-content { min-width: 0; }
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .student-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  align-items: stretch;
+  gap: 20px;
+  max-width: 1250px;
+  margin-bottom: 28px;
+}
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .student-card {
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  min-height: 220px;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+:is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .student-card button { max-width: 100%; }
+.anvaya-page--admin .register-card { width: min(100%, 420px); min-height: 0; padding: 24px; }
+.anvaya-page--therapist .main-content > select {
+  display: block; width: min(100%, 320px); max-width: 100%; padding: 10px 14px;
+  border: 1px solid #ccc; border-radius: 8px; background-color: #fff; color: #333;
+}
+@media (max-width: 768px) {
+  :is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .dashboard-wrapper { flex-direction: column; }
+  :is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) :is(.sidebar,.sidebar.collapsed) {
+    flex: none; width: 100%; position: relative; padding: 66px 16px 12px;
+  }
+  :is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .sidebar .logo-container { height: auto; margin: 0 0 12px; }
+  :is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .sidebar ul { display: flex; flex-wrap: wrap; gap: 8px; }
+  :is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .sidebar li { flex: 1 1 auto; justify-content: center; margin: 0; }
+  :is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .navbar { padding: 12px; }
+  :is(.anvaya-page--admin,.anvaya-page--student,.anvaya-page--therapist) .main-section { padding: 16px; }
+}
+
+/* Nested forms and activity switches keep their own layout on the therapist
+   dashboard as well as standalone routes. */
+.anvaya-form-scope.form-card { width: min(100%, 640px); padding: clamp(16px, 3vw, 30px); }
+.anvaya-form-scope .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.anvaya-form-scope .form-row { min-width: 0; }
+.anvaya-form-scope .form-row input { min-width: 0; width: 100%; }
+.anvaya-form-scope .form-actions { flex-wrap: wrap; }
+.anvaya-form-scope .landmark-preview { position: relative; width: min(100%, 250px); aspect-ratio: 250 / 180; }
+.anvaya-form-scope .landmark-preview video, .anvaya-form-scope .landmark-preview canvas { width: 100%; height: 100%; max-width: 100%; max-height: 100%; }
+.anvaya-activity-scope.activity-manager-container { width: 100%; padding: clamp(16px, 3vw, 24px); }
+.anvaya-activity-scope .activity-toggle { gap: 16px; }
+.anvaya-activity-scope .activity-toggle > label:first-child { min-width: 0; overflow-wrap: anywhere; }
+.anvaya-activity-scope .switch { flex: 0 0 50px; }
+.anvaya-page--activity { padding: 16px; }
+@media (max-width: 575px) {
+  .anvaya-form-scope .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .anvaya-form-scope .form-actions button { flex: 1 1 100px; }
+}
+
+/* Number Adventure. Progress text is outside the clipped bar and the camera
+   has its own space rather than covering answers or feedback. */
+.anvaya-page--quiz-start .start-page { position: relative; width: 100%; height: auto; min-height: 100svh; z-index: auto; justify-content: safe center; }
+.anvaya-page--quiz-start .start-container { width: min(100%, 550px); }
+.anvaya-page--quiz-start .start-main-title { font-size: clamp(1.8rem, 5vw, 3.5rem); }
+.anvaya-page--quiz-start .start-subtitle { font-size: clamp(1rem, 2.5vw, 1.8rem); }
+.anvaya-page--quiz .quiz-page { padding: clamp(14px, 3vw, 32px); }
+.anvaya-page--quiz .quiz-header { width: 100%; max-width: 1040px; margin: 0 auto 24px; }
+.anvaya-page--quiz .player-info { gap: 12px; }
+.anvaya-page--quiz .progress-text { display: block; position: static; text-align: right; margin-bottom: 8px; }
+.anvaya-page--quiz .quiz-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 1040px; margin: 0 auto; align-items: start; }
+.anvaya-page--quiz .quiz-workspace.has-camera { grid-template-columns: minmax(0, 1fr) 180px; }
+.anvaya-page--quiz .question-container { min-width: 0; width: 100%; max-width: none; margin: 0; padding: clamp(20px, 4vw, 40px); }
+.anvaya-page--quiz .question { margin-bottom: 24px; overflow-wrap: anywhere; }
+.anvaya-page--quiz .question-text { font-size: clamp(1.7rem, 4vw, 3rem); }
+.anvaya-page--quiz .question small { display: block; margin-top: 12px; }
+.anvaya-page--quiz .options-grid { grid-template-columns: repeat(2,minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.anvaya-page--quiz .option-button { min-width: 0; padding: clamp(12px, 2.5vw, 24px); }
+.anvaya-page--quiz .quiz-camera { position: sticky; top: 20px; min-width: 0; display: flex; justify-content: center; padding: 10px; }
+.anvaya-page--quiz .loading { padding: 24px; }
+.anvaya-page--quiz .loading-content { width: min(100%, 640px); margin-inline: auto; overflow-wrap: anywhere; }
+.anvaya-page--quiz .loading-content h2 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+@media (max-width: 900px) {
+  .anvaya-page--quiz .quiz-workspace.has-camera { grid-template-columns: minmax(0, 1fr); }
+  .anvaya-page--quiz .quiz-camera { position: static; justify-content: center; }
+}
+@media (max-width: 480px) {
+  .anvaya-page--quiz .player-info { flex-direction: row; align-items: center; }
+  .anvaya-page--quiz .options-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Results and personalized guidance. The score ring is anchored to its own
+   circle so it remains centered when the content or viewport changes. */
+.anvaya-page--quiz-results .results-container { width: min(100%, 760px); max-width: 760px; margin: 0 auto; padding: clamp(20px,4vw,40px); }
+.anvaya-page--quiz-results .score-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.anvaya-page--quiz-results .stats-container { grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 16px; }
+.anvaya-page--quiz-results .stat-item { padding: 16px; min-width: 0; overflow-wrap: anywhere; }
+.anvaya-page--quiz-results .results-header, .anvaya-page--quiz-results .message-container { margin-bottom: 24px; }
+.anvaya-learning-tip {
+  width: 100%; min-width: 0; margin: 0 0 24px; padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #b3d2be; border-radius: 12px; background: #f0faf3; color: #17422a;
+  text-align: left; overflow-wrap: anywhere;
+}
+.anvaya-learning-tip h3 { margin: 0 0 10px; font-size: 1.1rem; }
+.anvaya-learning-tip p { margin: 0 0 10px; line-height: 1.55; }
+.anvaya-learning-tip small { display: block; }
+@media (max-width: 480px) { .anvaya-page--quiz-results .stats-container { grid-template-columns: minmax(0,1fr); } }
+
+/* Word Scramble: the original centered game card and animated background
+   are applied to this route only. */
+.anvaya-page--word-game { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 16px; padding: clamp(12px, 3vw, 32px); position: relative; isolation: isolate; }
+.anvaya-page--word-game .screen { max-width: 900px; width: 100%; min-width: 0; margin: 0 auto; padding: clamp(18px, 4vw, 40px); }
+.anvaya-page--word-game .game-header { flex-wrap: wrap; }
+.anvaya-page--word-game .progress-section { min-width: 0; max-width: 100%; }
+.anvaya-page--word-game .progress-bar { width: min(250px, 100%); }
+.anvaya-page--word-game .scrambled-word { overflow-wrap: anywhere; }
+.anvaya-page--word-game .answer-input { width: min(100%, 450px); min-width: 0; }
+.anvaya-page--word-game .loading-text, .anvaya-page--word-game .error-text { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+
+/* Math Ninja: let header and question occupy normal flow, with a separate
+   playfield sized to the remaining area. */
+.anvaya-page--math-game .theme-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px),1fr)); }
+.anvaya-page--math-game .age-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); }
+.anvaya-page--math-game .theme-title, .anvaya-page--math-game .age-title { font-size: clamp(1.8rem,5vw,3.75rem); }
+.anvaya-page--math-game .age-container { position: relative; padding-top: 84px; }
+.anvaya-page--math-game .game-container { display: flex; flex-direction: column; min-height: 100svh; }
+.anvaya-page--math-game .game-header { position: relative; flex: 0 0 auto; }
+.anvaya-page--math-game .game-header-content { gap: 12px; flex-wrap: wrap; }
+.anvaya-page--math-game .game-header .back-button { position: static; flex: 0 0 auto; }
+.anvaya-page--math-game .game-stats { flex: 1; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.anvaya-page--math-game .question-display { position: relative; top: auto; left: auto; transform: none; margin: 12px auto; padding: 0 12px; width: min(100%,480px); }
+.anvaya-page--math-game .question-card { min-width: 0; width: 100%; padding: clamp(12px,3vw,24px); text-align: center; }
+.anvaya-page--math-game .question-text { font-size: clamp(1.35rem,3vw,1.875rem); overflow-wrap: anywhere; }
+.anvaya-page--math-game .practice-loading { text-align: center; padding: 12px; }
+.anvaya-page--math-game .bubble-field { position: relative; min-height: 280px; flex: 1 0 280px; overflow: hidden; width: 100%; }
+.anvaya-page--math-game .result-stats { grid-template-columns: repeat(auto-fit,minmax(min(100%,85px),1fr)); }
+.anvaya-page--math-game .result-card, .anvaya-page--math-game .level-complete-card { min-width: 0; padding: clamp(16px,4vw,32px); }
+.anvaya-page--math-game .result-title, .anvaya-page--math-game .level-complete-title { font-size: clamp(1.6rem,4vw,3rem); }
+@media (max-width: 480px) {
+  .anvaya-page--math-game .game-stats { justify-content: flex-start; }
+  .anvaya-page--math-game .game-header { padding: 10px; }
+  .anvaya-page--math-game .theme-container, .anvaya-page--math-game .age-container { padding-inline: 14px; }
+  .anvaya-page--math-game .result-buttons, .anvaya-page--math-game .level-complete-buttons { flex-wrap: wrap; }
+}
+
+/* Focus Master: restore the page's original gradient (previously defined in
+   a commented global body rule) only inside its wrapper. */
+.anvaya-page--focus-game .focus-master-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+  color: #333;
+  padding: clamp(10px, 3vw, 24px);
+}
+.anvaya-page--focus-game .quiz-title-row, .anvaya-page--focus-game .quiz-stats { flex-wrap: wrap; gap: 12px; }
+.anvaya-page--focus-game .quiz-header h2 { font-size: clamp(1.5rem,4vw,2.5rem); }
+.anvaya-page--focus-game .quiz-card, .anvaya-page--focus-game .quiz-container { min-width: 0; overflow-wrap: anywhere; }
+.anvaya-page--focus-game .visual-options { grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr)); }
+.anvaya-page--focus-game .visual-quiz .main-image { max-width: 100%; }
+.anvaya-page--focus-game .quiz-actions, .anvaya-page--focus-game .result-buttons { flex-wrap: wrap; gap: 12px; }
+
+/* Student profile and reports. Charts get real width via equal responsive
+   columns, and long labels and AI activity records can wrap. */
+.anvaya-page--student-view { padding: clamp(12px,3vw,28px); }
+.anvaya-page--student-view .student-detail-container { width: min(100%,700px); min-width: 0; overflow-wrap: anywhere; }
+.anvaya-page--report .report-page { width: min(100%,1100px); max-width: 1100px; min-width: 0; padding: clamp(16px,3vw,32px); }
+.anvaya-page--report .report-header { gap: 16px; flex-wrap: wrap; }
+.anvaya-page--report :is(.report-header, .section-card, .mini-card) { min-width: 0; overflow-wrap: anywhere; }
+.anvaya-page--report .stats-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 16px; }
+.anvaya-page--report .chart-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-bottom: 24px; }
+.anvaya-page--report .chart-row .section-card { margin-bottom: 0; }
+.anvaya-page--report .recharts-responsive-container { min-width: 0; }
+.anvaya-page--report textarea { min-height: 100px; }
+.anvaya-page--report .ai-report-header { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 16px; align-items: start; }
+.anvaya-page--report .ai-report-header p { margin-bottom: 0; }
+.anvaya-page--report .ai-report-content { margin-top: 20px; }
+.anvaya-page--report .ai-report-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.anvaya-page--report .ai-report-activity { min-width: 0; }
+.anvaya-page--report .ai-report-activity h4, .anvaya-page--report .ai-report-ideas h4 { font-size: 1.1rem; margin: 0 0 12px; }
+.anvaya-page--report .ai-report-activity-list { display: grid; list-style: none; gap: 12px; margin: 0; padding: 0; }
+.anvaya-page--report .ai-report-activity-list li { border: 1px solid #ccc; border-radius: 10px; padding: 12px; }
+.anvaya-page--report .ai-report-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 12px 0 0; }
+.anvaya-page--report .ai-report-metrics dt { font-size: .8rem; font-weight: 500; }
+.anvaya-page--report .ai-report-metrics dd { margin: 4px 0 0; font-weight: 600; }
+.anvaya-page--report .ai-report-ideas, .anvaya-page--report .ai-report-review, .anvaya-page--report .ai-report-error { margin: 20px 0 0; }
+.anvaya-page--report .ai-report-ideas li { margin-bottom: 8px; }
+@media (max-width: 768px) {
+  .anvaya-page--report .chart-row, .anvaya-page--report .ai-report-grid { grid-template-columns: minmax(0,1fr); }
+  .anvaya-page--report .ai-report-header { grid-template-columns: minmax(0,1fr); }
+  .anvaya-page--report .ai-report-header .save-btn { justify-self: start; }
+}

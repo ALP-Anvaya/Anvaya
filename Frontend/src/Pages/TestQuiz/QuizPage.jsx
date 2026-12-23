@@ -210,28 +210,10 @@ const QuizPage = () => {
   if (questions.length === 0) return <div className="loading">{loadingPanel}</div>;
 
   const currentQ = questions[0];
+  const currentQuestionNumber = Math.min(answerTimes.length + 1, 10);
 
   return (
     <div className="quiz-page">
-      {/* Emotion Detector Camera Feed */}
-      {showCamera && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: '20px',
-            right: '20px',
-            width: '180px',
-            zIndex: 1000,
-          }}
-        >
-          <EmotionDetector
-            questionId={answerTimes.length}
-            submitSignal={submitSignal}
-            onFinalEmotion={(emo) => setEmotion(normalizeEmotion(emo))}
-          />
-        </div>
-      )}
-
       {/* Header with player info and progress */}
       <div className="quiz-header">
         <div className="player-info">
@@ -242,16 +224,14 @@ const QuizPage = () => {
           <span className="score">Score: {score}</span>
         </div>
 
-        <div className="progress-bar">
-          <div
-            className="progress-fill"
-            style={{ width: `${((answerTimes.length + 1) / 10) * 100}%` }}
-          ></div>
-          <span className="progress-text">Question {answerTimes.length + 1} of 10</span>
+        <span className="progress-text">Question {currentQuestionNumber} of 10</span>
+        <div className="progress-bar" role="progressbar" aria-label="Quiz progress" aria-valuemin={0} aria-valuemax={10} aria-valuenow={currentQuestionNumber}>
+          <div className="progress-fill" style={{ width: `${currentQuestionNumber * 10}%` }} />
         </div>
       </div>
 
       {/* Question and Options */}
+      <div className={`quiz-workspace${showCamera ? ' has-camera' : ''}`}>
       <div className="question-container">
         {questionLoad.status !== 'ready' ? loadingPanel : (
         <>
@@ -298,6 +278,16 @@ const QuizPage = () => {
         )}
         </>
         )}
+      </div>
+      {showCamera && (
+        <aside className="quiz-camera" aria-label="Camera preview">
+          <EmotionDetector
+            questionId={answerTimes.length}
+            submitSignal={submitSignal}
+            onFinalEmotion={(emo) => setEmotion(normalizeEmotion(emo))}
+          />
+        </aside>
+      )}
       </div>
     </div>
   );
