@@ -62,8 +62,10 @@ class QuestionService {
       attempts++;
     }
 
+    // Advance the candidate even when it is already present; otherwise this loop can stall.
+    let candidate = correct + 1;
     while (wrongAnswers.size < count) {
-      wrongAnswers.add(correct + wrongAnswers.size + 1);
+      wrongAnswers.add(candidate++);
     }
 
     return Array.from(wrongAnswers);

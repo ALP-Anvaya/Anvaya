@@ -90,6 +90,7 @@ const AdminDashboard = () => {
   const handleLogout = () => {
     localStorage.removeItem('userId');
     localStorage.removeItem('role');
+    sessionStorage.removeItem('anvayaAiToken');
     navigate('/');
   };
 

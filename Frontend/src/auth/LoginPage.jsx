@@ -49,7 +49,9 @@ const Login = () => {
         role,
       });
 
-      const { userId, role: loggedInRole } = res.data;
+      const { userId, role: loggedInRole, aiToken } = res.data;
+      sessionStorage.removeItem("anvayaAiToken");
+      if (aiToken) sessionStorage.setItem("anvayaAiToken", aiToken);
 
       // 💾 Save user session data in localStorage
       localStorage.setItem("userId", userId);

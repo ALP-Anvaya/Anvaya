@@ -35,6 +35,7 @@ const attemptRoutes = require("./routes/attempt");
 const reportRoutes = require("./routes/report");
 const recommendationRoutes = require("./routes/recommendation");
 const adaptiveRoutes = require("./routes/adaptive");
+const aiRoutes = require("./routes/ai");
 
 // ✅ Route Mounts
 app.use("/api/auth", authRoutes);
@@ -48,6 +49,7 @@ app.use("/api/attempts", attemptRoutes);
 app.use("/api/report", reportRoutes);
 app.use("/api/recommendation", recommendationRoutes);
 app.use("/api", adaptiveRoutes);
+app.use("/api/ai", aiRoutes);
 
 // ✅ Root Test Route
 app.get("/", (req, res) => {

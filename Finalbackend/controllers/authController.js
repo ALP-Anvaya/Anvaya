@@ -1,6 +1,7 @@
 const Therapist = require('../models/therapist');
 const Student = require('../models/student');
 const bcrypt = require('bcryptjs');
+const { issueAiToken } = require('../middleware/aiSession');
 
 // ✅ Load admin credentials from .env (fallback to default)
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@anvaya.com';
@@ -39,7 +40,8 @@ exports.login = async (req, res) => {
       return res.status(200).json({
         message: 'Therapist login successful',
         userId: therapist._id,
-        role: 'therapist'
+        role: 'therapist',
+        aiToken: issueAiToken(therapist._id, 'therapist')
       });
     }
 
@@ -54,7 +56,8 @@ exports.login = async (req, res) => {
       return res.status(200).json({
         message: 'Student login successful',
         userId: student._id,
-        role: 'student'
+        role: 'student',
+        aiToken: issueAiToken(student._id, 'student')
       });
     }
 

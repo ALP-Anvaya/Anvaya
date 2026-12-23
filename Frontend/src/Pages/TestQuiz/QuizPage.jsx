@@ -1,5 +1,6 @@
 // 📁 src/Pages/TestQuiz/QuizPage.jsx
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import {getGeneratedQuestions} from '../../services/aiService';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import EmotionDetector from '../EmotionDetector';
@@ -35,20 +36,41 @@ const QuizPage = () => {
 
   const user_id = localStorage.getItem('userId') || 'unknown_user';
 
-  // Fetch the next quiz question from backend based on difficulty
-  const fetchNextQuestion = async (difficulty) => {
+  const aiPools = useRef(new Map());
+  const aiPending = useRef(new Set());
+  const usedAIQuestions = useRef(new Set());
+  const requestVersion = useRef(0);
+
+  // Prefetch generic math content and retain the original database as a fallback.
+  const fetchNextQuestion = useCallback(async (difficulty) => {
+    const version = ++requestVersion.current;
+    const level = ({easy:1,medium:3,hard:5})[difficulty] || 1;
+    const key = String(age)+':'+level;
+    const pool = aiPools.current.get(key) || [];
+    const generated = pool.shift();
+    if (generated) usedAIQuestions.current.add(generated.question);
+    if (pool.length === 0 && !aiPending.current.has(key)) {
+      aiPending.current.add(key);
+      getGeneratedQuestions(age, level).then(data=>{
+        aiPools.current.set(key,(data.questions || []).filter(q=>typeof q.question==='string' && Number.isSafeInteger(q.answer) && q.answer>0 && !usedAIQuestions.current.has(q.question)));
+      }).catch(()=>{}).finally(()=>aiPending.current.delete(key));
+    }
     try {
-      const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/quiz?difficulty=${difficulty}&count=1`);
-      const q = res.data[0] || res.data.questions?.[0];
-
-      if (!q) throw new Error('No question received');
-
-      const formatted = {
-        question: q.question,
-        options: q.options,
-        correctAnswer: q.answer,
-        difficulty: q.difficulty,
-      };
+      let formatted;
+      if (generated) {
+        const options = [generated.answer, generated.answer+1, generated.answer+2, generated.answer+3];
+        for (let i=options.length-1;i>0;i--) {
+          const j=Math.floor(Math.random()*(i+1));
+          [options[i],options[j]]=[options[j],options[i]];
+        }
+        formatted = {question:generated.question.replace(/\s*=\s*\?\s*$/, ''),options,correctAnswer:generated.answer,difficulty,source:'openai'};
+      } else {
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/quiz?difficulty=${difficulty}&count=1`);
+        const q = res.data[0] || res.data.questions?.[0];
+        if (!q) throw new Error('No question received');
+        formatted = {question:q.question,options:q.options,correctAnswer:q.answer,difficulty:q.difficulty};
+      }
+      if (version !== requestVersion.current) return;
 
       setQuestions([formatted]);
       setSelectedAnswer(null);
@@ -59,17 +81,17 @@ const QuizPage = () => {
     } catch (err) {
       console.error('❌ Error fetching quiz:', err);
     }
-  };
+  }, [age]);
 
-  // On first mount: check for required data and fetch the first question
+  // Initial fetch; subsequent questions are loaded by the existing answer handler.
   useEffect(() => {
-  if (!name || !age) {
-    navigate('/quiz2');
-    return;
-  }
-
-  fetchNextQuestion(nextDifficulty);
-}, [name, age, navigate, nextDifficulty]);
+    if (!name || !age) {
+      navigate('/quiz2');
+      return;
+    }
+    fetchNextQuestion('easy');
+    return () => {requestVersion.current++;};
+  }, [name, age, navigate, fetchNextQuestion]);
 
   // Play correct/wrong sound
   const playSound = (frequency, duration, type = 'correct') => {
@@ -220,6 +242,7 @@ const QuizPage = () => {
       <div className="question-container">
         <div className="question">
           <h2 className="question-text">{currentQ.question} = ?</h2>
+          {currentQ.source === 'openai' && <small>AI-generated practice</small>}
         </div>
 
         <div className="options-grid">

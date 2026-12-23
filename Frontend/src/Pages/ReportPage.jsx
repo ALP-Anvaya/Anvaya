@@ -11,6 +11,7 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import '../Styles/ReportPages.css';
+import AiTherapistReport from '../components/AiTherapistReport';
 
 // Mapping emotions to scores for visualization
 const emotionScoreMap = {
@@ -256,6 +257,8 @@ const ReportPage = () => {
           )}
         </div>
       </div>
+
+      <AiTherapistReport key={id} studentId={id} />
 
       {/* 🔷 Recommendations Section */}
       <div className="section-card">

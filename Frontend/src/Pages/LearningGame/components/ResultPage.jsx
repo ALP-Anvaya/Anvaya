@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import PersonalizedFeedback from '../../../components/PersonalizedFeedback';
 import {
   Star, Clock, Target, Trophy, RotateCcw, Award,
   BookOpen, X, CheckCircle, AlertCircle, Timer
@@ -14,7 +15,7 @@ const ResultPage = ({ results, age, wrongAnswers = [], onRestart }) => {
   const [showWrongAnswers, setShowWrongAnswers] = useState(false); // for review modal
 
   // Calculate percentage score
-  const percentage = Math.round((results.correctAnswers / results.totalQuestions) * 100);
+  const percentage = results.totalQuestions > 0 ? Math.round((results.correctAnswers / results.totalQuestions) * 100) : 0;
 
   // Get quote and grade based on performance
   const quote = getMotivationalQuote(percentage, results.levelsCompleted);
@@ -231,6 +232,8 @@ const ResultPage = ({ results, age, wrongAnswers = [], onRestart }) => {
         <div className="result-quote">
           <p>{quote}</p>
         </div>
+
+        <PersonalizedFeedback percentage={percentage} />
 
         {/* Action Buttons */}
         <div className="result-buttons">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import './ResultsPage.css';
+import PersonalizedFeedback from '../../components/PersonalizedFeedback';
 
 const ResultsPage = () => {
   // Get data passed from previous page (name, score, total time, average time)
@@ -195,6 +196,8 @@ const ResultsPage = () => {
             </div>
           )}
         </div>
+
+        <PersonalizedFeedback percentage={percentage} />
 
         {/* 🔘 Action buttons */}
         <div className="action-buttons">

@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ArrowLeft, Heart, Star, Clock, Trophy } from 'lucide-react';
 import questionService from '../services/questionService';
+import {getGeneratedQuestions} from '../../../services/aiService';
 import { playSound, createBubblePositions } from '../utils/gameUtils';
 
 const GamePlay = ({
@@ -34,9 +35,12 @@ const GamePlay = ({
     return () => clearInterval(timer);
   }, [gameStarted]);
 
+  const aiQuestions = useRef([]);
+  const [questionLoading, setQuestionLoading] = useState(true);
+
   // 🧠 Generate a new question + answer options as bubbles
   const generateNewQuestion = useCallback(() => {
-    const question = questionService.getRandomQuestion(age, currentLevel);
+    const question = aiQuestions.current.shift() || questionService.getRandomQuestion(age, currentLevel) || questionService.getRandomQuestion(age, 2);
     if (!question) {
       console.error('No question available for age', age, 'level', currentLevel);
       return;
@@ -49,8 +53,27 @@ const GamePlay = ({
   }, [age, currentLevel]);
 
   useEffect(() => {
-    generateNewQuestion();
-  }, [currentLevel, generateNewQuestion]);
+    let active = true;
+    aiQuestions.current = [];
+    setQuestionLoading(true);
+    setBubbles([]);
+    setCurrentQuestion(null);
+    // Keep the existing bank available while the generic AI batch is prepared.
+    let started = false;
+    const start = () => {
+      if (!active || started) return;
+      started = true;
+      clearTimeout(fallbackTimer);
+      generateNewQuestion();
+      setQuestionLoading(false);
+    };
+    const fallbackTimer = setTimeout(start, 1250);
+    getGeneratedQuestions(age, currentLevel).then(data => {
+      if (!active) return;
+      aiQuestions.current = (data.questions || []).filter(question => questionService.validateQuestion(question));
+    }).catch(()=>{}).finally(start);
+    return () => { active=false; clearTimeout(fallbackTimer); };
+  }, [age, currentLevel, generateNewQuestion]);
 
   // 🫧 Animate Bubbles Upward
   useEffect(() => {
@@ -281,11 +304,13 @@ const GamePlay = ({
         </div>
       </div>
 
+      {questionLoading && <p role="status" style={{textAlign:'center'}}>Preparing your practice questions…</p>}
       {/* ❓ Display Question */}
       {currentQuestion && (
         <div className="question-display">
           <div className="question-card">
             <h2 className="question-text">{currentQuestion.question}</h2>
+            {currentQuestion.source === 'openai' && <small>AI-generated practice</small>}
             <p className="question-instruction">
               Slice the correct answer! ({questionsInLevel + 1}/5)
             </p>

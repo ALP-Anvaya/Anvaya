@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import axios from 'axios';
+import PersonalizedFeedback from '../../components/PersonalizedFeedback';
 
 function ReportScreen({ results, score, totalQuestions, onRestart }) {
   const totalTime = results.reduce((sum, result) => sum + result.timeTaken, 0);
@@ -88,6 +89,8 @@ function ReportScreen({ results, score, totalQuestions, onRestart }) {
           );
         })}
       </div>
+
+      <PersonalizedFeedback percentage={Number.isFinite(accuracy) ? accuracy : 0} />
 
       <div className="restart-options">
         <button className="restart-button" onClick={onRestart}>

@@ -1,0 +1,155 @@
+// Generate curriculum materials, never send student data to OpenAI.
+const crypto = require('node:crypto');
+const API = 'https://api.openai.com/v1';
+const cache = new Map();
+const pending = new Map();
+const FALLBACK_GUIDANCE = Object.freeze({
+  feedback: {
+    practice: 'Good effort! Try one problem at a time and check each step.',
+    developing: 'You are making progress. Review a tricky question and try a similar one.',
+    confident: 'Great practice! Explain how you found your answer and try another problem.'
+  },
+  activities: [
+    'Work through a short set of examples at a comfortable pace.',
+    'Use everyday objects to demonstrate a concept before practising it.',
+    'Invite the learner to explain their reasoning and review one mistake together.'
+  ]
+});
+const objectSchema = properties => ({type: 'object', properties, required: Object.keys(properties), additionalProperties: false});
+const stringSchema = {type: 'string'};
+const questionSchema = objectSchema({questions: {type: 'array', items: objectSchema({
+  a: {type: 'integer'}, b: {type: 'integer'}, c: {type: 'integer'},
+  op: {type: 'string', enum: ['+', '-', '*', '/']},
+  op2: {type: 'string', enum: ['none', '+', '-', '*', '/']}
+})}});
+const guidanceSchema = objectSchema({
+  feedback: objectSchema({practice: stringSchema, developing: stringSchema, confident: stringSchema}),
+  activities: {type: 'array', items: stringSchema}
+});
+
+function curriculum(age, level) {
+  if (!Number.isInteger(age) || age < 6 || age > 13 || !Number.isInteger(level) || level < 1 || level > 5) return null;
+  const max = [10, 25, 50, 100, 300, 40, 60, 100][age - 6];
+  return {max, mode: age < 8 ? 'add-sub' : age < 11 ? 'mixed' : 'order', difficulty: age < 8 ? 'easy' : age < 11 ? 'medium' : age < 13 ? 'hard' : 'expert', level};
+}
+
+function applyOp(a, b, op) {
+  if (op === '+') return a + b;
+  if (op === '-') return a - b;
+  if (op === '*') return a * b;
+  if (op === '/' && b !== 0 && a % b === 0) return a / b;
+  return NaN;
+}
+function validateQuestion(row, spec) {
+  if (!row || !['+', '-', '*', '/'].includes(row.op) ||
+      !['none', '+', '-', '*', '/'].includes(row.op2)) return null;
+  if (![row.a, row.b, row.c].every(n => Number.isInteger(n) && n >= 1 && n <= spec.max)) return null;
+  const {a,b,c,op,op2} = row;
+  if (spec.mode === 'add-sub' && (!['+','-'].includes(op) || op2 !== 'none')) return null;
+  if (spec.mode === 'mixed' && op2 !== 'none') return null;
+  if (spec.mode === 'order' && op2 === 'none') return null;
+  const precedence = o => ['*','/'].includes(o) ? 2 : 1;
+  let answer;
+  if (op2 === 'none') answer = applyOp(a,b,op);
+  else if (precedence(op2) > precedence(op)) answer = applyOp(a,applyOp(b,c,op2),op);
+  else answer = applyOp(applyOp(a,b,op),c,op2);
+  if (!Number.isSafeInteger(answer) || answer < 1 || answer > 10000) return null;
+  const symbol = o => ({'+':'+','-':'-','*':'×','/':'÷'})[o];
+  const question = [a,symbol(op),b,...(op2 === 'none' ? [] : [symbol(op2),c]),'=','?'].join(' ');
+  return {
+    id: 'ai-' + crypto.createHash('sha256').update(question).digest('hex').slice(0,16),
+    question, answer,
+    operation: op2 !== 'none' ? 'bodmas' : ({'+':'addition','-':'subtraction','*':'multiplication','/':'division'})[op],
+    difficulty: spec.difficulty, level: spec.level, source: 'openai'
+  };
+}
+function validateBatch(payload, spec) {
+  if (!Array.isArray(payload?.questions)) throw new Error('Invalid question output');
+  const unique = new Map();
+  for (const row of payload.questions.slice(0,24)) {
+    const question = validateQuestion(row,spec);
+    if (question) unique.set(question.question, question);
+  }
+  const result = [...unique.values()].slice(0,10);
+  if (result.length < 5) throw new Error('Insufficient valid questions');
+  return result;
+}
+function validateGuidance(payload) {
+  const clean = value => {
+    if (typeof value !== 'string' || !value.trim() || value.length > 260 ||
+        /https?:|www\.|<|>|[\u0000-\u001f]/i.test(value)) throw new Error('Invalid guidance');
+    return value.trim();
+  };
+  if (!Array.isArray(payload?.activities) || payload.activities.length !== 3) throw new Error('Invalid guidance');
+  const feedback = Object.fromEntries(['practice','developing','confident'].map(k => [k,clean(payload.feedback?.[k])]));
+  return {feedback, activities: payload.activities.map(clean)};
+}
+async function jsonRequest(path, body) {
+  if (!process.env.OPENAI_API_KEY) throw new Error('AI not configured');
+  const response = await fetch(API + path, {
+    method:'POST',
+    headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(body), signal:AbortSignal.timeout(20000)
+  });
+  if (!response.ok) throw new Error('OpenAI request failed');
+  return response.json();
+}
+async function generate(name, instructions, schema) {
+  const response = await jsonRequest('/responses', {
+    model:process.env.OPENAI_MODEL || 'gpt-6.3-astra', store:false,
+    instructions, input:'Generate generic curriculum content according to the specification.',
+    max_output_tokens:4000,
+    reasoning:{effort:'low'},
+    text:{format:{type:'json_schema',name,strict:true,schema}}
+  });
+  if (response.status !== 'completed') throw new Error('Incomplete response');
+  const parts = (response.output || []).filter(x => x.type === 'message').flatMap(x => x.content || []);
+  if (parts.some(p=>p.type==='refusal')) throw new Error('Response refused');
+  return JSON.parse(parts.filter(p=>p.type==='output_text').map(p=>p.text).join(''));
+}
+async function getCached(key, ttl, produce, fallback) {
+  const now = Date.now();
+  const value = cache.get(key);
+  if(value && value.expires > now) return value.data;
+  if(pending.has(key)) return pending.get(key);
+  const task = (async()=>{
+    let data, expires;
+    try { data = await produce(); expires = Date.now()+ttl; }
+    catch { data = fallback; expires = Date.now()+60000; }
+    cache.set(key,{data,expires});
+    return data;
+  })();
+  pending.set(key,task);
+  try{return await task;}finally{pending.delete(key);}
+}
+async function getQuestions(age, level) {
+  const spec = curriculum(age,level);
+  if(!spec) throw new Error('Invalid curriculum');
+  // A generic curriculum specification only; no name, age, score, health or account details.
+  const key = 'questions:'+spec.mode+':'+spec.max+':'+level;
+  return getCached(key, 15*60*1000, async()=>{
+    const rule = spec.mode==='add-sub' ? 'Use single addition or subtraction only.' :
+      spec.mode==='mixed' ? 'Use one of addition, subtraction, multiplication or exact division.' :
+      'Use two operators, with ordinary multiplication/division precedence and no parentheses.';
+    const result = await generate('math_questions',
+      'Create 12 distinct numeric practice expressions for a generic curriculum. '+rule+
+      ' Operands a, b, c must be positive integers at most '+spec.max+
+      '. For one operator set op2 to none and c to 1. Use only exact integer division, positive integer answers at most 10000. Curriculum complexity level '+level+' of 5. No text, identities or personal information.',
+      questionSchema);
+    return {source:'openai',questions:validateBatch(result,spec)};
+  },{source:'fallback',questions:[]});
+}
+async function getGuidance() {
+  // Always generate all possible feedback bands and generic activities together.
+  // No individual performance, selections, notes, identifiers or facial data leaves Anvaya.
+  return getCached('guidance',24*60*60*1000,async()=>{
+    const result = validateGuidance(await generate('learning_guidance',
+      'Write general educational content for elementary/middle school mathematics. Provide one short, encouraging, age-appropriate message for each fictional practice scenario: practice, developing, confident; and exactly three concrete, general classroom practice activities for a teacher to review. Respect different learning speeds; no labels, shame, diagnoses, medical advice, claims about a real person, personal details, links, requests for contact or unsafe instructions.',
+      guidanceSchema));
+    const input = [...Object.values(result.feedback), ...result.activities];
+    const mod = await jsonRequest('/moderations',{model:'omni-moderation-latest',input});
+    if (!Array.isArray(mod.results) || mod.results.length !== input.length || mod.results.some(x=>x.flagged!==false)) throw new Error('Guidance moderation failed');
+    return {...result,source:'openai'};
+  },{...FALLBACK_GUIDANCE,source:'fallback'});
+}
+module.exports = {curriculum,validateQuestion,validateBatch,validateGuidance,getQuestions,getGuidance,FALLBACK_GUIDANCE};
