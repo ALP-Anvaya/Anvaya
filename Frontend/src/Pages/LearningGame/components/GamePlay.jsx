@@ -310,7 +310,7 @@ const GamePlay = ({
         <div className="question-display">
           <div className="question-card">
             <h2 className="question-text">{currentQuestion.question}</h2>
-            {currentQuestion.source === 'openai' && <small>AI-generated practice</small>}
+            {['openai','ollama'].includes(currentQuestion.source) && <small>AI-generated practice</small>}
             <p className="question-instruction">
               Slice the correct answer! ({questionsInLevel + 1}/5)
             </p>

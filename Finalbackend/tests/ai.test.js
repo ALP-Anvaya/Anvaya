@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {curriculum,validateQuestion,validateBatch,validateGuidance,getQuestions,getGuidance} = require('../services/openaiService');
+const {curriculum,validateQuestion,validateBatch,validateGuidance,selectSafeGuidance,getQuestions,getGuidance} = require('../services/openaiService');
 const {issueAiToken,verifyAiToken,requireAiSession}=require('../middleware/aiSession');
 test('curriculum and arithmetic validation',()=>{
   assert.equal(curriculum(5,1),null);
@@ -46,7 +46,7 @@ test('AI token is scoped, expires, and rejects tampering',()=>{
   requireAiSession({headers:{}},res,()=>assert.fail('Unauthenticated access'));
 });
 test('OpenAI responses are validated and cached; API sees only generic curriculum',async()=>{
-  const original=global.fetch;process.env.OPENAI_API_KEY='mock-test-key';
+  const original=global.fetch;process.env.OPENAI_API_KEY='mock-test-key';process.env.AI_PROVIDER='openai';
   let calls=0;
   const rows=Array.from({length:6},(_,i)=>({a:i+1,b:2,c:1,op:'+',op2:'none'}));
   global.fetch=async (url,opts)=>{
@@ -65,10 +65,10 @@ test('OpenAI responses are validated and cached; API sees only generic curriculu
     assert.equal(calls,1);
     global.fetch=async()=>{throw new Error('offline');};
     assert.equal((await getQuestions(7,1)).source,'fallback');
-  }finally{global.fetch=original;delete process.env.OPENAI_API_KEY;}
+  }finally{global.fetch=original;delete process.env.OPENAI_API_KEY;delete process.env.AI_PROVIDER;}
 });
 test('guidance is moderated and includes all feedback bands, independent of student data',async()=>{
-  const original=global.fetch;process.env.OPENAI_API_KEY='mock-test-key';
+  const original=global.fetch;process.env.OPENAI_API_KEY='mock-test-key';process.env.AI_PROVIDER='openai';
   const data={feedback:{practice:'Good effort.',developing:'Review one answer.',confident:'Try another problem.'},activities:['Count objects.','Practise slowly.','Explain the solution.']};
   let calls=0;
   global.fetch=async (url,opts)=>{
@@ -83,5 +83,47 @@ test('guidance is moderated and includes all feedback bands, independent of stud
     return {ok:true,json:async()=>({results:Array.from({length:6},()=>({flagged:false}))})};
   };
   try{const result=await getGuidance();assert.equal(result.source,'openai');assert.equal(calls,2);}
-  finally{global.fetch=original;delete process.env.OPENAI_API_KEY;}
+  finally{global.fetch=original;delete process.env.OPENAI_API_KEY;delete process.env.AI_PROVIDER;}
+});
+
+test('default local provider uses Ollama, no OpenAI requests or credentials',async()=>{
+  const original=global.fetch;
+  delete process.env.AI_PROVIDER;
+  delete process.env.OLLAMA_BASE_URL;
+  delete process.env.OLLAMA_MODEL;
+  process.env.OPENAI_API_KEY='should-not-be-used';
+  let calls=0;
+  const rows=Array.from({length:6},(_,i)=>({a:i+1,b:2,c:1,op:'+',op2:'none'}));
+  global.fetch=async(url,opts)=>{
+    calls++;
+    assert.equal(url,'http://127.0.0.1:11434/api/chat');
+    assert.equal(opts.headers.Authorization,undefined);
+    const body=JSON.parse(opts.body);
+    assert.equal(body.model,'qwen3:4b-instruct');
+    assert.equal(body.stream,false);
+    assert.equal(body.format.type,'object');
+    const payload=body.format.properties.questions?{questions:rows}:{feedback:{practice:1,developing:0,confident:2},activities:[1,3,5]};
+    return {ok:true,json:async()=>({done:true,done_reason:'stop',message:{content:JSON.stringify(payload)}})};
+  };
+  try {
+    const q=await getQuestions(6,1);
+    assert.equal(q.source,'ollama');
+    assert.equal(q.questions.length,6);
+    assert.equal(q.questions[0].source,'ollama');
+    const guidance=await getGuidance();
+    assert.equal(guidance.source,'ollama');
+    assert.equal(guidance.activities.length,3);
+    assert.equal(calls,2);
+    assert.deepEqual(await getGuidance(),guidance);
+    assert.equal(calls,2);
+    global.fetch=async()=>{throw Error('offline');};
+    assert.equal((await getQuestions(6,2)).source,'fallback');
+  } finally {global.fetch=original;delete process.env.OPENAI_API_KEY;}
+});
+test('local model cannot inject arbitrary child-facing content or duplicate activity codes',()=>{
+  assert.throws(()=>selectSafeGuidance({feedback:{practice:'malicious free text',developing:1,confident:2},activities:[0,1,2]}));
+  assert.throws(()=>selectSafeGuidance({feedback:{practice:0,developing:1,confident:2},activities:[0,0,2]}));
+  const result=selectSafeGuidance({feedback:{practice:0,developing:1,confident:2},activities:[0,1,2]});
+  assert.ok(result.feedback.practice.startsWith('Good effort'));
+  assert.equal(result.activities.length,3);
 });

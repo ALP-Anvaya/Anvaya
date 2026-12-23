@@ -1,39 +1,41 @@
-# Anvaya: OpenAI integration preview
+# Anvaya: local and optional cloud AI integration
 
-This branch adds three opt-in learning features; the existing game bank, adaptive rules, FastAPI emotion model and therapist recommendation workflow are unchanged. Do not merge or deploy until the checklist below is complete.
+The free default is Ollama running the Apache-2.0 licensed Qwen3 model locally. No OpenAI API key, subscription or per-token charge is required in this mode. The original MediaPipe facial landmarks, TensorFlow/Keras classifier, FastAPI emotion endpoint, adaptive rules and MongoDB data flow are unchanged.
 
-## Local setup
+## Free local setup on Windows
 
-1. Use Node 22 or newer in Finalbackend and Frontend.
-2. Create a project API key at https://platform.openai.com/api-keys and configure API billing. Do not share the key in chat, source files, Git, or React.
-3. In Finalbackend, securely configure the environment using .env.example as a reference; retain your existing database and admin settings in a local, ignored file. `OPENAI_API_KEY`, optional `OPENAI_MODEL` (defaults to gpt-6.3-astra), and `AI_SESSION_SECRET` (random, at least 32 characters) are new. Use a different secret per environment.
-4. From Finalbackend run `npm ci` then `npm start`. From Frontend run `npm ci` then `npm start`. Configure `REACT_APP_API_URL` and `REACT_APP_MODEL_URL` to point to the existing services, like before.
-5. Sign out and back in to obtain an AI-only signed session token. Existing sessions without a token use the existing content or ask the therapist to sign in. The token expires after one hour; sign in again to renew.
-6. Run backend unit tests with `node --test Finalbackend/tests/ai.test.js` from the repository root.
+1. Install Ollama for Windows from https://ollama.com/download/windows and leave its background application running.
+2. In PowerShell run `ollama pull qwen3:4b-instruct`. Test with `ollama run qwen3:4b-instruct "What is 3 + 4?"`. If the command is not found, open a new terminal. Prefer this small local model; a CPU-only laptop can be slower. Do not select a cloud model.
+3. In your private backend configuration (outside Git), set:
 
-## Features
+```env
+AI_PROVIDER=ollama
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=qwen3:4b-instruct
+AI_SESSION_SECRET=your_independent_random_secret
+```
 
-- Math Learning Game and Number Adventure quiz: fetch a batch of generic arithmetic problems using the Responses API; every answer is computed on the server from vetted integer operands and allowed operators. Invalid, incomplete or unavailable batches fall back to the local question bank. Learning Game starts with existing questions if the request takes more than 1.25 seconds; Number Adventure starts immediately with the existing bank and uses its prefetched AI batch when ready at the existing adaptive difficulty. AI questions are labeled.
-- Personalized feedback: Number Adventure, TestGame and Learning Game result pages use the learner's score *in the browser* to select a message from a generic AI-generated catalog. The underlying result calculation and game rules remain deterministic. No individual score, response, name, student ID, or personal learning difficulty is transmitted to OpenAI. Generated text is moderated before use, and built-in tips remain available.
-- Therapist reports: the approved, assigned therapist can request a read-only 30-day report; exact activity summaries are computed locally from MongoDB and paired with general AI-generated educational practice ideas. It does not auto-save, diagnose, prescribe, assign difficulty, or provide a clinical assessment. Data is not sent to the model. Scores remain in original units.
+Keep your private MONGO_URI, PORT, ADMIN_EMAIL and ADMIN_PASSWORD. Clear OPENAI_API_KEY if you don't want paid API use. Local mode is the default even if an OpenAI key exists; paid calls and OpenAI moderation only run with explicit AI_PROVIDER=openai. Never put any secret in frontend code or Git. Rotate any credentials that were exposed.
 
-## API
+4. From Finalbackend run `npm ci`, then `node --env-file=../../anvaya-ai.local.env server.js` when your existing config is in the parent of the clone. From Frontend configure REACT_APP_API_URL and REACT_APP_MODEL_URL as before, run `npm ci`, then `npm start`. Run the original Python model separately as before.
+5. Sign out and back in to obtain an AI-only session token. It expires after an hour; sign in again to renew.
+6. Test with synthetic data only. From Finalbackend run `node --test tests/ai.test.js`.
 
-All three new endpoints require the signed AI session token as a Bearer authorization header.
-- POST /api/ai/questions: JSON {age: 6..13, level: 1..5}; returns questions/source.
-- GET /api/ai/feedback: returns a generic feedback catalog/source; frontend selects the appropriate message locally.
-- GET /api/ai/report/:studentId: only approved therapist assigned to student; returns local quiz/game summaries plus generic practice ideas, requiring human review.
+## Features and safeguards
 
-The server calls https://api.openai.com/v1/responses directly (no new npm dependency). JSON schema, business-rule validation, timeouts, fixed prompts, caching, single-flight calls, moderation, and process-local throttling bound the integration. Use a shared limiter/central gateway and OpenAI project spend caps before scaling. The API's store:false setting is not Zero Data Retention; there is no claim of regulatory compliance.
+- Dynamic question generation: Math Learning Game and Number Adventure request structured numeric expressions. The server computes the correct answer and validates every question independently. Cached AI batches may arrive after the game's first standard questions; if the model is slow, down or invalid, the existing question bank works normally.
+- Personalized learning feedback: the learner's score stays in the browser and selects a generic message band. Ollama selects from reviewed, allowlisted learning tip variants for every band; arbitrary local model-generated prose is not delivered to children.
+- AI-assisted therapist reports: the approved, assigned therapist sees a 30-day factual summary calculated from MongoDB with general AI-selected practice activity suggestions. Suggestions require human review. The model does not receive names, scores, health information, notes, facial data, student accounts or records. Nothing is automatically saved, assigned or diagnosed.
+- AI data requests use a signed session token, process-local throttling, bounded timeout, input/output validation, cache and fallback.
 
-## AWS preparation (not deployed)
+## Optional paid OpenAI provider
 
-- React: Amplify Hosting, app root Frontend, build `npm ci && npm run build`, artifact directory build; configure a SPA rewrite to index.html for React Router and public API/model HTTPS URLs as REACT_APP_API_URL and REACT_APP_MODEL_URL. Never use REACT_APP_* for secrets.
-- Express: the new Finalbackend/Dockerfile and .dockerignore provide a starting container build. Build the backend container, push it to ECR, then use ECS/Fargate or a secured EC2 test environment. Expose port 5000 behind HTTPS; permit outbound HTTPS to OpenAI. Inject OPENAI_API_KEY, AI_SESSION_SECRET, MONGO_URI and admin credentials from AWS Secrets Manager. Do not bake secrets into the image.
-- ML: deploy the existing FastAPI/TensorFlow service separately (its model artifact and compatible Python runtime are needed). Keep it independent of OpenAI; validate its import paths and dependencies in its target runtime. Keep its endpoint private wherever feasible and proxy via an authenticated HTTPS backend as appropriate.
-- MongoDB: retain the existing database initially; restrict network access, encrypt transport, use least-privileged credentials and backups.
-- Monitor with CloudWatch (no student records or raw prompts in logs), configure AWS budgets and OpenAI spend controls.
+To opt in, set AI_PROVIDER=openai, OPENAI_API_KEY to a real key from https://platform.openai.com/api-keys, and OPENAI_MODEL (defaults to gpt-6.3-astra). This is the existing paid Responses API path, which moderates generic generated feedback text before showing it. API billing is separate and usage-based. No automatic paid fallback occurs from Ollama. See https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance and https://developers.openai.com/api/docs/guides/your-data.
+
+## AWS preparation, not deployed
+
+A local model has no per-token API cost; deploying it on AWS still incurs compute/storage/network charges. On a secured AWS test environment, run Ollama on the same EC2 machine or a private model server, preload the selected model, and configure Express OLLAMA_BASE_URL to the private endpoint. Do not expose the Ollama API (port 11434) publicly; allocate sufficient RAM/disk and assess latency. React can use Amplify Hosting, app root Frontend, build npm ci && npm run build, SPA rewrite to index.html, and HTTPS public application API URLs. The backend Dockerfile is a starting point for container deployment. Run the existing FastAPI model separately with the appropriate runtime. Inject MongoDB credentials, admin credentials and AI_SESSION_SECRET from Secrets Manager, restrict DB network access, configure budgets and logging with no student records/prompts. The model service and this deployment have not been validated on AWS.
 
 ## Release blockers
 
-The existing public repository tracks Finalbackend/.env. Do not deploy with those values. Rotate exposed credentials and remove the tracked file/history using a coordinated remediation plan, without accidentally deleting the local configuration. The Docker build excludes .env files. The existing application has routes outside /api/ai without comprehensive server-side authorization, permissive CORS, admin credential fallbacks and sensitive data handling that requires review. This branch scopes authentication to the new AI endpoints only; it does not claim to fix the legacy security issues. Before public use, implement full server-side auth/assignment checks, deny unauthorized registration/approval changes, HTTPS, privacy safeguards and age-appropriate testing/content review, consent, retention, monitoring and escalation. See https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance and https://developers.openai.com/api/docs/guides/your-data. Start testing with synthetic data only.
+The public repository tracks Finalbackend/.env: rotate exposed credentials and coordinate removal of tracked secrets and history. Do not deploy those values. Existing routes outside /api/ai still need comprehensive authorization, permission checks and secure registration/approval, narrowed CORS, secure admin auth, privacy controls, age-appropriate testing, consent, retention, monitoring and escalation. The new features do not fix all legacy security issues or establish regulatory compliance. Use synthetic data for this preview and review all learning guidance before use with children.

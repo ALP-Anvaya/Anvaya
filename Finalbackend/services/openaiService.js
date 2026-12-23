@@ -1,8 +1,37 @@
-// Generate curriculum materials, never send student data to OpenAI.
+// Generate generic curriculum materials with the local model by default; never send student data to a model.
 const crypto = require('node:crypto');
 const API = 'https://api.openai.com/v1';
 const cache = new Map();
 const pending = new Map();
+const provider = () => (process.env.AI_PROVIDER || 'ollama').trim().toLowerCase();
+const OLLAMA_MODELS = new Set(['qwen3:4b-instruct','qwen3:4b','qwen3:8b']);
+// Local generation selects only these reviewed generic sentences. Unmoderated arbitrary
+// model prose never goes directly to the child-facing UI.
+const SAFE_FEEDBACK = {
+  practice: [
+    'Good effort! Try one problem at a time and check each step.',
+    'Take a breath and try a similar question. You can learn from mistakes.',
+    'Try drawing the problem or counting with objects. Work at your own pace.'
+  ],
+  developing: [
+    'You are making progress. Review a tricky question and try a similar one.',
+    'Nice practice! Choose one question to explain step by step.',
+    'Keep practising. Check each operation before choosing an answer.'
+  ],
+  confident: [
+    'Great practice! Explain how you found your answer and try another problem.',
+    'Well done on your practice. Try explaining a solution in your own words.',
+    'Keep exploring! Check your reasoning and practise another example.'
+  ]
+};
+const SAFE_ACTIVITIES = [
+  'Work through a short set of examples at a comfortable pace.',
+  'Use everyday objects to demonstrate a concept before practising it.',
+  'Invite the learner to explain their reasoning and review one mistake together.',
+  'Offer a worked example followed by a similar independent practice question.',
+  'Use a number line or a drawing to illustrate the calculation.',
+  'Give the learner a choice of two short practice activities and encourage them to reflect.'
+];
 const FALLBACK_GUIDANCE = Object.freeze({
   feedback: {
     practice: 'Good effort! Try one problem at a time and check each step.',
@@ -26,6 +55,21 @@ const guidanceSchema = objectSchema({
   feedback: objectSchema({practice: stringSchema, developing: stringSchema, confident: stringSchema}),
   activities: {type: 'array', items: stringSchema}
 });
+const selectionSchema = objectSchema({
+  feedback: objectSchema(Object.fromEntries(Object.keys(SAFE_FEEDBACK).map(key=>[key,{type:'integer',enum:[0,1,2]}]))),
+  activities: {type:'array',items:{type:'integer',enum:[0,1,2,3,4,5]}}
+});
+function selectSafeGuidance(payload) {
+  const keys=Object.keys(SAFE_FEEDBACK);
+  if(!payload || !Array.isArray(payload.activities) || payload.activities.length!==3 ||
+    new Set(payload.activities).size!==3 || payload.activities.some(i=>!Number.isInteger(i)||i<0||i>=SAFE_ACTIVITIES.length)) throw new Error('Invalid activity selections');
+  const feedback=Object.fromEntries(keys.map(key=>{
+    const i=payload.feedback?.[key];
+    if(!Number.isInteger(i)||i<0||i>=SAFE_FEEDBACK[key].length) throw new Error('Invalid feedback selection');
+    return [key,SAFE_FEEDBACK[key][i]];
+  }));
+  return {feedback,activities:payload.activities.map(i=>SAFE_ACTIVITIES[i])};
+}
 
 function curriculum(age, level) {
   if (!Number.isInteger(age) || age < 6 || age > 13 || !Number.isInteger(level) || level < 1 || level > 5) return null;
@@ -63,12 +107,12 @@ function validateQuestion(row, spec) {
     difficulty: spec.difficulty, level: spec.level, source: 'openai'
   };
 }
-function validateBatch(payload, spec) {
+function validateBatch(payload, spec, source = 'openai') {
   if (!Array.isArray(payload?.questions)) throw new Error('Invalid question output');
   const unique = new Map();
   for (const row of payload.questions.slice(0,24)) {
     const question = validateQuestion(row,spec);
-    if (question) unique.set(question.question, question);
+    if (question) unique.set(question.question, {...question,source});
   }
   const result = [...unique.values()].slice(0,10);
   if (result.length < 5) throw new Error('Insufficient valid questions');
@@ -94,7 +138,29 @@ async function jsonRequest(path, body) {
   if (!response.ok) throw new Error('OpenAI request failed');
   return response.json();
 }
+async function generateLocal(instructions, schema) {
+  const model=process.env.OLLAMA_MODEL || 'qwen3:4b-instruct';
+  if(!OLLAMA_MODELS.has(model)) throw new Error('Select a supported local model, not a cloud tag');
+  const base = new URL(process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434');
+  const host=base.hostname;
+  // Ollama's local endpoint must remain on the machine or a trusted private network.
+  if (!['http:','https:'].includes(base.protocol) || base.username || base.password ||
+      base.pathname!=='/' || base.search || base.hash || /(^|\.)ollama\.com$/i.test(host)) throw new Error('Invalid local Ollama endpoint');
+  const response=await fetch(new URL('/api/chat',base).href,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model,stream:false,think:false,format:schema,
+      messages:[{role:'system',content:instructions},{role:'user',content:'Return only JSON matching this schema: '+JSON.stringify(schema)}],
+      options:{temperature:0.3,num_predict:2048}}),
+    signal:AbortSignal.timeout(120000)
+  });
+  if(!response.ok) throw new Error('Local model unavailable');
+  const data=await response.json();
+  if(data.done!==true || typeof data.message?.content!=='string' || data.done_reason==='length') throw new Error('Incomplete local response');
+  return JSON.parse(data.message.content);
+}
 async function generate(name, instructions, schema) {
+  if(provider()==='ollama') return generateLocal(instructions,schema);
+  if(provider()!=='openai') throw new Error('Unsupported AI provider');
   const response = await jsonRequest('/responses', {
     model:process.env.OPENAI_MODEL || 'gpt-6.3-astra', store:false,
     instructions, input:'Generate generic curriculum content according to the specification.',
@@ -126,7 +192,8 @@ async function getQuestions(age, level) {
   const spec = curriculum(age,level);
   if(!spec) throw new Error('Invalid curriculum');
   // A generic curriculum specification only; no name, age, score, health or account details.
-  const key = 'questions:'+spec.mode+':'+spec.max+':'+level;
+  const source=provider();
+  const key = source+':questions:'+spec.mode+':'+spec.max+':'+level;
   return getCached(key, 15*60*1000, async()=>{
     const rule = spec.mode==='add-sub' ? 'Use single addition or subtraction only.' :
       spec.mode==='mixed' ? 'Use one of addition, subtraction, multiplication or exact division.' :
@@ -136,13 +203,18 @@ async function getQuestions(age, level) {
       ' Operands a, b, c must be positive integers at most '+spec.max+
       '. For one operator set op2 to none and c to 1. Use only exact integer division, positive integer answers at most 10000. Curriculum complexity level '+level+' of 5. No text, identities or personal information.',
       questionSchema);
-    return {source:'openai',questions:validateBatch(result,spec)};
+    return {source,questions:validateBatch(result,spec,source)};
   },{source:'fallback',questions:[]});
 }
 async function getGuidance() {
   // Always generate all possible feedback bands and generic activities together.
   // No individual performance, selections, notes, identifiers or facial data leaves Anvaya.
-  return getCached('guidance',24*60*60*1000,async()=>{
+  return getCached(provider()+':guidance',24*60*60*1000,async()=>{
+    if(provider()==='ollama') {
+      const result=selectSafeGuidance(await generate('learning_choices',
+        'For a generic school curriculum choose one reviewed tip index per fictional score band, and three distinct practice activity indices. No free text; no real learner data. Options (zero-based indices): '+JSON.stringify({feedback:SAFE_FEEDBACK,activities:SAFE_ACTIVITIES}),selectionSchema));
+      return {...result,source:'ollama'};
+    }
     const result = validateGuidance(await generate('learning_guidance',
       'Write general educational content for elementary/middle school mathematics. Provide one short, encouraging, age-appropriate message for each fictional practice scenario: practice, developing, confident; and exactly three concrete, general classroom practice activities for a teacher to review. Respect different learning speeds; no labels, shame, diagnoses, medical advice, claims about a real person, personal details, links, requests for contact or unsafe instructions.',
       guidanceSchema));
@@ -152,4 +224,4 @@ async function getGuidance() {
     return {...result,source:'openai'};
   },{...FALLBACK_GUIDANCE,source:'fallback'});
 }
-module.exports = {curriculum,validateQuestion,validateBatch,validateGuidance,getQuestions,getGuidance,FALLBACK_GUIDANCE};
+module.exports = {curriculum,validateQuestion,validateBatch,validateGuidance,selectSafeGuidance,getQuestions,getGuidance,FALLBACK_GUIDANCE};

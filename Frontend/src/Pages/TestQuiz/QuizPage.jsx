@@ -63,7 +63,7 @@ const QuizPage = () => {
           const j=Math.floor(Math.random()*(i+1));
           [options[i],options[j]]=[options[j],options[i]];
         }
-        formatted = {question:generated.question.replace(/\s*=\s*\?\s*$/, ''),options,correctAnswer:generated.answer,difficulty,source:'openai'};
+        formatted = {question:generated.question.replace(/\s*=\s*\?\s*$/, ''),options,correctAnswer:generated.answer,difficulty,source:generated.source};
       } else {
         const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/quiz?difficulty=${difficulty}&count=1`);
         const q = res.data[0] || res.data.questions?.[0];
@@ -242,7 +242,7 @@ const QuizPage = () => {
       <div className="question-container">
         <div className="question">
           <h2 className="question-text">{currentQ.question} = ?</h2>
-          {currentQ.source === 'openai' && <small>AI-generated practice</small>}
+          {['openai','ollama'].includes(currentQ.source) && <small>AI-generated practice</small>}
         </div>
 
         <div className="options-grid">
