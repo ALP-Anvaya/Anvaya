@@ -127,3 +127,52 @@ test('local model cannot inject arbitrary child-facing content or duplicate acti
   assert.ok(result.feedback.practice.startsWith('Good effort'));
   assert.equal(result.activities.length,3);
 });
+
+test('Groq requires explicit synthetic-data demo mode and credentials',async()=>{
+  const original=global.fetch;
+  process.env.AI_PROVIDER='groq';
+  process.env.GROQ_API_KEY='mock-groq-key';
+  delete process.env.GROQ_DEMO_MODE;
+  global.fetch=async()=>{assert.fail('No cloud call without demo mode');};
+  try{
+    assert.equal((await getQuestions(6,5)).source,'fallback');
+  }finally{global.fetch=original;delete process.env.AI_PROVIDER;delete process.env.GROQ_API_KEY;}
+});
+test('Groq uses strict GPT-OSS JSON only, validates content, caches and caps requests',async()=>{
+  const original=global.fetch;
+  process.env.AI_PROVIDER='groq';
+  process.env.GROQ_DEMO_MODE='true';
+  process.env.GROQ_API_KEY='mock-groq-key';
+  process.env.GROQ_MODEL='openai/gpt-oss-20b';
+  process.env.GROQ_DAILY_REQUEST_LIMIT='2';
+  process.env.OPENAI_API_KEY='must-not-be-used';
+  let calls=0;
+  const rows=Array.from({length:6},(_,i)=>({a:i+1,b:2,c:1,op:'+',op2:'none'}));
+  global.fetch=async(url,opts)=>{
+    calls++;
+    assert.equal(url,'https://api.groq.com/openai/v1/chat/completions');
+    assert.equal(opts.headers.Authorization,'Bearer mock-groq-key');
+    const b=JSON.parse(opts.body);
+    assert.equal(b.model,'openai/gpt-oss-20b');
+    assert.equal(b.stream,false);
+    assert.equal(b.response_format.type,'json_schema');
+    assert.equal(b.response_format.json_schema.strict,true);
+    assert.equal(b.messages[1].content,'Return only JSON according to the supplied schema.');
+    const payload=b.response_format.json_schema.name==='math_questions'?{questions:rows}:{feedback:{practice:0,developing:2,confident:1},activities:[0,2,4]};
+    return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify(payload)}}]})};
+  };
+  try{
+    const q=await getQuestions(6,1);
+    assert.equal(q.source,'groq');
+    assert.equal(q.questions[0].source,'groq');
+    assert.equal(q.questions[0].answer,3);
+    assert.deepEqual(await getQuestions(6,1),q);
+    const g=await getGuidance();
+    assert.equal(g.source,'groq');
+    assert.equal(g.activities.length,3);
+    assert.ok(g.feedback.practice.startsWith('Good effort'));
+    assert.equal(calls,2);
+    assert.equal((await getQuestions(7,2)).source,'fallback');
+    assert.equal(calls,2);
+  }finally{global.fetch=original;for(const key of ['AI_PROVIDER','GROQ_DEMO_MODE','GROQ_API_KEY','GROQ_MODEL','GROQ_DAILY_REQUEST_LIMIT','OPENAI_API_KEY'])delete process.env[key];}
+});

@@ -18,6 +18,6 @@ export default function PersonalizedFeedback({percentage}) {
   return <section style={{margin:'1rem 0',padding:'1rem',border:'1px solid #b3d2be',borderRadius:12,background:'#f0faf3',color:'#17422a'}} aria-live="polite">
     <h3 style={{marginTop:0,fontSize:'1.1rem'}}>Your learning tip</h3>
     <p style={{marginBottom:4}}>{text}</p>
-    <small>{catalog?.source==='openai'?'AI-generated learning tip':catalog?.source==='ollama'?'AI-selected learning tip':'Learning tip'}</small>
+    <small>{catalog?.source==='openai'?'AI-generated learning tip':['ollama','groq'].includes(catalog?.source)?'AI-selected learning tip':'Learning tip'}</small>
   </section>;
 }

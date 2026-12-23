@@ -5,6 +5,10 @@ const cache = new Map();
 const pending = new Map();
 const provider = () => (process.env.AI_PROVIDER || 'ollama').trim().toLowerCase();
 const OLLAMA_MODELS = new Set(['qwen3:4b-instruct','qwen3:4b','qwen3:8b']);
+const GROQ_MODELS = new Set(['openai/gpt-oss-20b','openai/gpt-oss-120b']);
+let groqDay = '';
+let groqCalls = 0;
+let groqCooldownUntil = 0;
 // Local generation selects only these reviewed generic sentences. Unmoderated arbitrary
 // model prose never goes directly to the child-facing UI.
 const SAFE_FEEDBACK = {
@@ -158,8 +162,43 @@ async function generateLocal(instructions, schema) {
   if(data.done!==true || typeof data.message?.content!=='string' || data.done_reason==='length') throw new Error('Incomplete local response');
   return JSON.parse(data.message.content);
 }
+// Groq is opt-in for adult developers' demos with synthetic data. This endpoint
+// receives only generic curricula or a catalog of fixed, reviewed educational tips.
+async function generateGroq(name, instructions, schema) {
+  if (process.env.GROQ_DEMO_MODE !== 'true' || !process.env.GROQ_API_KEY)
+    throw new Error('Groq synthetic-data demo not configured');
+  const model=process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+  if(!GROQ_MODELS.has(model)) throw new Error('Unsupported Groq model');
+  const now=Date.now();
+  const day=new Date(now).toISOString().slice(0,10);
+  if(day!==groqDay){groqDay=day;groqCalls=0;}
+  const configuredLimit=Number(process.env.GROQ_DAILY_REQUEST_LIMIT ?? '80');
+  const limit=Number.isInteger(configuredLimit) && configuredLimit>=0 && configuredLimit<=100 ? configuredLimit : 80;
+  if(groqCalls>=limit || now<groqCooldownUntil) throw new Error('Groq demo limit reached');
+  groqCalls++;
+  const response=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.GROQ_API_KEY},
+    body:JSON.stringify({
+      model,stream:false,reasoning_effort:'low',max_completion_tokens:3000,
+      messages:[{role:'system',content:instructions},{role:'user',content:'Return only JSON according to the supplied schema.'}],
+      response_format:{type:'json_schema',json_schema:{name,strict:true,schema}}
+    }),signal:AbortSignal.timeout(25000)
+  });
+  if(response.status===429){
+    const retry=Number(response.headers?.get?.('retry-after'));
+    groqCooldownUntil=Date.now()+Math.max(60000,Math.min(86400000,Number.isFinite(retry)&&retry>0?retry*1000:60000));
+    throw new Error('Groq rate limit reached');
+  }
+  if(!response.ok) throw new Error('Groq request failed');
+  const data=await response.json();
+  const choice=data.choices?.[0];
+  if(choice?.finish_reason!=='stop' || typeof choice.message?.content!=='string' || choice.message.refusal) throw new Error('Incomplete Groq response');
+  return JSON.parse(choice.message.content);
+}
 async function generate(name, instructions, schema) {
   if(provider()==='ollama') return generateLocal(instructions,schema);
+  if(provider()==='groq') return generateGroq(name,instructions,schema);
   if(provider()!=='openai') throw new Error('Unsupported AI provider');
   const response = await jsonRequest('/responses', {
     model:process.env.OPENAI_MODEL || 'gpt-6.3-astra', store:false,
@@ -210,10 +249,10 @@ async function getGuidance() {
   // Always generate all possible feedback bands and generic activities together.
   // No individual performance, selections, notes, identifiers or facial data leaves Anvaya.
   return getCached(provider()+':guidance',24*60*60*1000,async()=>{
-    if(provider()==='ollama') {
+    if(['ollama','groq'].includes(provider())) {
       const result=selectSafeGuidance(await generate('learning_choices',
         'For a generic school curriculum choose one reviewed tip index per fictional score band, and three distinct practice activity indices. No free text; no real learner data. Options (zero-based indices): '+JSON.stringify({feedback:SAFE_FEEDBACK,activities:SAFE_ACTIVITIES}),selectionSchema));
-      return {...result,source:'ollama'};
+      return {...result,source:provider()};
     }
     const result = validateGuidance(await generate('learning_guidance',
       'Write general educational content for elementary/middle school mathematics. Provide one short, encouraging, age-appropriate message for each fictional practice scenario: practice, developing, confident; and exactly three concrete, general classroom practice activities for a teacher to review. Respect different learning speeds; no labels, shame, diagnoses, medical advice, claims about a real person, personal details, links, requests for contact or unsafe instructions.',

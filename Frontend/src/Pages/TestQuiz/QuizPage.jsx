@@ -242,7 +242,7 @@ const QuizPage = () => {
       <div className="question-container">
         <div className="question">
           <h2 className="question-text">{currentQ.question} = ?</h2>
-          {['openai','ollama'].includes(currentQ.source) && <small>AI-generated practice</small>}
+          {['openai','ollama','groq'].includes(currentQ.source) && <small>AI-generated practice</small>}
         </div>
 
         <div className="options-grid">

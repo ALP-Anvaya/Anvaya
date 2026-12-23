@@ -24,7 +24,7 @@ export default function AiTherapistReport({studentId}) {
     {report && <div aria-live="polite" style={{marginTop:16}}>
       {show('Quiz activity',report.quizzes)}
       {show('Game activity',report.games)}
-      <h4>{report.source==='openai'?'AI-generated practice ideas':report.source==='ollama'?'AI-selected practice ideas':'Suggested practice ideas'}</h4>
+      <h4>{report.source==='openai'?'AI-generated practice ideas':['ollama','groq'].includes(report.source)?'AI-selected practice ideas':'Suggested practice ideas'}</h4>
       <ul>{report.practiceIdeas.map((idea,i)=><li key={i}>{idea}</li>)}</ul>
       <p><strong>Therapist review required.</strong> Scores are reported in original activity units; they are not compared across games. Nothing is automatically saved or assigned.</p>
     </div>}
